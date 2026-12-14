@@ -1,0 +1,32 @@
+[
+  {
+    "id": "R1",
+    "title": "Haftalık Harcama Artışı",
+    "template": "Bu haftaki giderlerin geçen haftaya göre %%%d daha yüksek. Küçük kalemleri gözden geçirmek faydalı olabilir.",
+    "category": "analysis"
+  },
+  {
+    "id": "R2",
+    "title": "Kategori Yoğunluğu",
+    "template": "Bu ay '%s' kategorisi toplam giderlerinin %%%d kadarını oluşturuyor. Bu alanda küçük bir sınır belirlemek bütçeni rahatlatabilir.",
+    "category": "category"
+  },
+  {
+    "id": "R3",
+    "title": "Hedef Planı",
+    "template": "'%s' hedefin için kalan %s tutara %d ayda ulaşmak üzere ayda yaklaşık %s ayırman yeterli olur.",
+    "category": "goal"
+  },
+  {
+    "id": "R4",
+    "title": "Tekrarlayan Küçük Harcamalar",
+    "template": "Son 30 günde ortalama günlük %s küçük harcama (ör. atıştırmalık/kafe) yapıldı; bu tempo ayda yaklaşık %s eder.",
+    "category": "habit"
+  },
+  {
+    "id": "R5",
+    "title": "Ay Sonu Bakiye Tahmini",
+    "template": "Mevcut harcama hızınla ay sonunda tahmini bakiyen %s civarında görünüyor.",
+    "category": "forecast"
+  }
+]

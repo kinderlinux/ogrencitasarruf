@@ -1,0 +1,71 @@
+package com.ogrencitasarruf.app.ui.screens.settings
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.ogrencitasarruf.app.data.datastore.AccentColor
+import com.ogrencitasarruf.app.data.datastore.ThemeMode
+import com.ogrencitasarruf.app.data.datastore.UserPreferences
+import com.ogrencitasarruf.app.data.local.entity.RecurringRuleEntity
+import com.ogrencitasarruf.app.data.repository.DefterRepository
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+data class SettingsUiState(
+    val preferences: UserPreferences = UserPreferences(),
+    val allowanceRule: RecurringRuleEntity? = null
+)
+
+class SettingsViewModel(private val repository: DefterRepository) : ViewModel() {
+
+    val uiState: StateFlow<SettingsUiState> = combine(
+        repository.userPreferences,
+        repository.observeActiveAllowanceRule()
+    ) { prefs, rule ->
+        SettingsUiState(preferences = prefs, allowanceRule = rule)
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = SettingsUiState()
+    )
+
+    fun setThemeMode(mode: ThemeMode) {
+        viewModelScope.launch { repository.setThemeMode(mode) }
+    }
+
+    fun setAccentColor(color: AccentColor) {
+        viewModelScope.launch { repository.setAccentColor(color) }
+    }
+
+    fun saveAllowance(
+        enabled: Boolean,
+        amountMinor: Long,
+        period: String,
+        dayOfWeek: Int?,
+        dayOfMonth: Int?
+    ) {
+        viewModelScope.launch {
+            repository.saveAllowanceRule(enabled, amountMinor, period, dayOfWeek, dayOfMonth)
+        }
+    }
+
+    fun setPinLock(enabled: Boolean, pin: String?, biometricEnabled: Boolean) {
+        viewModelScope.launch {
+            if (!enabled) {
+                repository.clearAppLock()
+            } else {
+                repository.setAppLock(enabled = true, pin = pin, biometricEnabled = biometricEnabled)
+            }
+        }
+    }
+
+    class Factory(private val repository: DefterRepository) : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            return SettingsViewModel(repository) as T
+        }
+    }
+}

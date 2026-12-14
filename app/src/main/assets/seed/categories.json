@@ -1,0 +1,170 @@
+[
+  {
+    "id": "cat_exp_food",
+    "name": "Yemek & İçecek",
+    "type": "expense",
+    "iconKey": "restaurant",
+    "colorKey": "sage",
+    "sortOrder": 1
+  },
+  {
+    "id": "cat_exp_transport",
+    "name": "Ulaşım",
+    "type": "expense",
+    "iconKey": "directions_bus",
+    "colorKey": "slate",
+    "sortOrder": 2
+  },
+  {
+    "id": "cat_exp_entertainment",
+    "name": "Eğlence & Sosyal",
+    "type": "expense",
+    "iconKey": "local_cafe",
+    "colorKey": "amber",
+    "sortOrder": 3
+  },
+  {
+    "id": "cat_exp_stationery",
+    "name": "Kırtasiye & Ders Malzemesi",
+    "type": "expense",
+    "iconKey": "edit",
+    "colorKey": "terracotta",
+    "sortOrder": 4
+  },
+  {
+    "id": "cat_exp_books",
+    "name": "Kitap & Eğitim",
+    "type": "expense",
+    "iconKey": "menu_book",
+    "colorKey": "forest",
+    "sortOrder": 5
+  },
+  {
+    "id": "cat_exp_comm",
+    "name": "İletişim & İnternet",
+    "type": "expense",
+    "iconKey": "wifi",
+    "colorKey": "slate",
+    "sortOrder": 6
+  },
+  {
+    "id": "cat_exp_subscriptions",
+    "name": "Abonelikler",
+    "type": "expense",
+    "iconKey": "subscriptions",
+    "colorKey": "amber",
+    "sortOrder": 7
+  },
+  {
+    "id": "cat_exp_clothing",
+    "name": "Giyim",
+    "type": "expense",
+    "iconKey": "checkroom",
+    "colorKey": "terracotta",
+    "sortOrder": 8
+  },
+  {
+    "id": "cat_exp_personal",
+    "name": "Kişisel Bakım",
+    "type": "expense",
+    "iconKey": "spa",
+    "colorKey": "sage",
+    "sortOrder": 9
+  },
+  {
+    "id": "cat_exp_health",
+    "name": "Sağlık",
+    "type": "expense",
+    "iconKey": "medical_services",
+    "colorKey": "forest",
+    "sortOrder": 10
+  },
+  {
+    "id": "cat_exp_tech",
+    "name": "Teknoloji/Aksesuar",
+    "type": "expense",
+    "iconKey": "devices",
+    "colorKey": "slate",
+    "sortOrder": 11
+  },
+  {
+    "id": "cat_exp_hobby",
+    "name": "Hobi",
+    "type": "expense",
+    "iconKey": "palette",
+    "colorKey": "amber",
+    "sortOrder": 12
+  },
+  {
+    "id": "cat_exp_donation",
+    "name": "Bağış/Yardım",
+    "type": "expense",
+    "iconKey": "volunteer_activism",
+    "colorKey": "sage",
+    "sortOrder": 13
+  },
+  {
+    "id": "cat_exp_other",
+    "name": "Diğer",
+    "type": "expense",
+    "iconKey": "category",
+    "colorKey": "slate",
+    "sortOrder": 14
+  },
+  {
+    "id": "cat_inc_allowance",
+    "name": "Harçlık",
+    "type": "income",
+    "iconKey": "account_balance_wallet",
+    "colorKey": "forest",
+    "sortOrder": 1
+  },
+  {
+    "id": "cat_inc_scholarship",
+    "name": "Burs",
+    "type": "income",
+    "iconKey": "school",
+    "colorKey": "sage",
+    "sortOrder": 2
+  },
+  {
+    "id": "cat_inc_parttime",
+    "name": "Part-time/İş",
+    "type": "income",
+    "iconKey": "work",
+    "colorKey": "slate",
+    "sortOrder": 3
+  },
+  {
+    "id": "cat_inc_family",
+    "name": "Aile Desteği",
+    "type": "income",
+    "iconKey": "family_restroom",
+    "colorKey": "amber",
+    "sortOrder": 4
+  },
+  {
+    "id": "cat_inc_gift",
+    "name": "Hediye",
+    "type": "income",
+    "iconKey": "card_giftcard",
+    "colorKey": "terracotta",
+    "sortOrder": 5
+  },
+  {
+    "id": "cat_inc_refund",
+    "name": "Geri Ödeme/İade",
+    "type": "income",
+    "iconKey": "replay",
+    "colorKey": "sage",
+    "sortOrder": 6
+  },
+  {
+    "id": "cat_inc_other",
+    "name": "Diğer",
+    "type": "income",
+    "iconKey": "attach_money",
+    "colorKey": "slate",
+    "sortOrder": 7
+  }
+]

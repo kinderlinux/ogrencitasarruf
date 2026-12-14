@@ -1,0 +1,65 @@
+[
+  {
+    "id": "edu_needs_wants",
+    "title": "İhtiyaç mı, İstek mi?",
+    "summary": "Harcamadan önce 24 saat kuralı ile karar ver.",
+    "body": "İhtiyaç, günlük yaşam ve eğitim için zorunlu olan harcamalardır (ulaşım, yemekhane, ders kitabı). İstek ise olmasa da devam edebileceğin harcamalardır. İstek sınıfındaki bir ürünü almadan önce bir gün beklemek, plansız harcamaları belirgin şekilde azaltır.",
+    "tip": "Sepete eklediklerinde 24 saat bekle; ertesi gün hâlâ gerekli geliyorsa bütçene göre değerlendir.",
+    "category": "ihtiyac_istek",
+    "sortOrder": 1
+  },
+  {
+    "id": "edu_allowance_plan",
+    "title": "Harçlığını Dönemlere Böl",
+    "summary": "Aylık veya haftalık harçlığı günlere yaymak son gün sıkışmasını önler.",
+    "body": "Harçlığın geldiği ilk günlerde rahat harcama yapmak, dönem sonunda bütçeyi zorlayabilir. Sabit giderlerini (ulaşım kartı, yurt/yemek, internet) baştan ayırıp kalan tutarı haftalara bölmek çok daha dengeli bir akış sağlar.",
+    "tip": "Harçlık yattığı gün sabit giderler ve hedef payını kenara ayır.",
+    "category": "harclik",
+    "sortOrder": 2
+  },
+  {
+    "id": "edu_budget_503020",
+    "title": "Basit Bütçe Dengesi",
+    "summary": "Gelirini temel ihtiyaçlar, kişisel harcamalar ve birikim olarak üç parçada düşün.",
+    "body": "Öğrenci bütçesinde katı oranlar yerine basit bir denge kurmak yeterlidir. Örneğin gelirinin büyük kısmını temel ihtiyaçlara, küçük ve net bir payı birikim hedefine, kalanını da sosyal aktivitelere ayırabilirsin.",
+    "tip": "Miktar küçük olsa bile her dönem birikim payı ayırmak alışkanlığı güçlendirir.",
+    "category": "butce",
+    "sortOrder": 3
+  },
+  {
+    "id": "edu_small_expenses",
+    "title": "Küçük Harcamaların Toplam Etkisi",
+    "summary": "Günlük küçük tutarlar ay sonunda büyük bir kaleme dönüşebilir.",
+    "body": "Her gün yapılan küçük bir atıştırmalık veya içecek harcaması tek başına önemsiz görünebilir. Ancak 30 gün boyunca tekrarlandığında aylık bütçenin önemli bir bölümünü oluşturabilir. Farkındalık, tamamen kısmak değil; neye ne kadar gittiğini bilmektir.",
+    "tip": "Haftalık analiz ekranında sık tekrar eden küçük kategorileri kontrol et.",
+    "category": "tasarruf",
+    "sortOrder": 4
+  },
+  {
+    "id": "edu_inflation_basics",
+    "title": "Enflasyon ve Alım Gücü",
+    "summary": "Paranın değeri zamanla değişebilir; bekleyen nakdin alım gücü azalabilir.",
+    "body": "Enflasyon, genel fiyatların zaman içinde artması ve aynı parayla daha az ürün alınabilmesi demektir. Bu yüzden uzun vadeli hedefler planlarken hedef tutarını dönem dönem gözden geçirmek gerçekçi kalmanı sağlar.",
+    "tip": "Birikim hedeflerinin tutarını birkaç ayda bir güncel fiyatlara göre kontrol et.",
+    "category": "enflasyon",
+    "sortOrder": 5
+  },
+  {
+    "id": "edu_saving_habit",
+    "title": "Önce Hedefe Ayır, Sonra Harca",
+    "summary": "Ay sonunda kalanı biriktirmek yerine, başında küçük bir pay ayır.",
+    "body": "Birikim için genellikle 'ay sonunda ne kalırsa' yaklaşımı uygulanır ve çoğu zaman bir şey kalmaz. Bunun yerine harçlık veya burs geldiğinde küçük de olsa belirlediğin tutarı hedefine aktarmak daha sürdürülebilirdir.",
+    "tip": "Haftalık 50 TL bile bir yılda 2.600 TL'nin üzerinde birikim oluşturur.",
+    "category": "birikim",
+    "sortOrder": 6
+  },
+  {
+    "id": "edu_subscriptions",
+    "title": "Abonelik Kontrolü",
+    "summary": "Kullanmadığın dijital abonelikler sessiz gider oluşturur.",
+    "body": "Öğrenci indirimli olsa bile aynı anda birden fazla platform aboneliği bütçeyi yorabilir. Ayda bir kez abonelik listene bakıp son 30 günde hiç kullanmadıklarını durdurmak hızlı bir tasarruf alanı açar.",
+    "tip": "Abonelik yenileme tarihlerini not ederek gereksiz yenilemeleri önleyebilirsin.",
+    "category": "tasarruf",
+    "sortOrder": 7
+  }
+]

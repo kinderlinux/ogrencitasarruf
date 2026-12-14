@@ -1,0 +1,82 @@
+package com.ogrencitasarruf.app.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.ogrencitasarruf.app.data.datastore.UserPreferences
+import com.ogrencitasarruf.app.data.local.entity.ProfileEntity
+import com.ogrencitasarruf.app.data.repository.DefterRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+data class AppRootState(
+    val isReady: Boolean = false,
+    val onboardingCompleted: Boolean = false,
+    val preferences: UserPreferences = UserPreferences(),
+    val isUnlocked: Boolean = true
+)
+
+class MainViewModel(private val repository: DefterRepository) : ViewModel() {
+
+    private val _seeded = MutableStateFlow(false)
+    private val _unlocked = MutableStateFlow<Boolean?>(null)
+
+    val rootState: StateFlow<AppRootState> = combine(
+        _seeded,
+        repository.observeProfile(),
+        repository.userPreferences,
+        _unlocked
+    ) { seeded, profile: ProfileEntity?, prefs: UserPreferences, unlockedOverride: Boolean? ->
+        val needsLock = prefs.appLockEnabled && !prefs.pinHash.isNullOrBlank()
+        val isUnlocked = unlockedOverride ?: !needsLock
+        AppRootState(
+            isReady = seeded,
+            onboardingCompleted = profile?.onboardingCompleted == true,
+            preferences = prefs,
+            isUnlocked = isUnlocked
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = AppRootState()
+    )
+
+    init {
+        viewModelScope.launch {
+            repository.ensureSeeded()
+            _seeded.value = true
+        }
+    }
+
+    fun unlockWithPin(pin: String): Boolean {
+        val currentHash = rootState.value.preferences.pinHash
+        val ok = repository.verifyPin(pin, currentHash)
+        if (ok) {
+            _unlocked.value = true
+        }
+        return ok
+    }
+
+    fun unlockWithBiometric() {
+        _unlocked.value = true
+    }
+
+    fun resetPinAndUnlock() {
+        viewModelScope.launch {
+            repository.clearAppLock()
+            _unlocked.value = true
+        }
+    }
+
+    class Factory(private val repository: DefterRepository) : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            return MainViewModel(repository) as T
+        }
+    }
+}
