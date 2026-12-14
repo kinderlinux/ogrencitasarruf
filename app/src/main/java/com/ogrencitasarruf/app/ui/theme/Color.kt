@@ -42,11 +42,19 @@ val AccentSlateDark = Color(0xFF94B4C7)
 val AccentTerracottaLight = Color(0xFFA5513D)
 val AccentTerracottaDark = Color(0xFFDF8E7A)
 
-// Chart 5-color muted palette
-val ChartPalette = listOf(
+// Chart 5-color muted palettes
+val ChartPaletteClassic = listOf(
     Color(0xFF2F6F5E),
     Color(0xFFD89B2B),
     Color(0xFF3E5A6C),
     Color(0xFFC65A4A),
     Color(0xFF6B7F6E)
+)
+
+val ChartPaletteEarth = listOf(
+    Color(0xFFA5513D),
+    Color(0xFF3E5A6C),
+    Color(0xFF7B6B58),
+    Color(0xFF235347),
+    Color(0xFFB37914)
 )

@@ -1,6 +1,9 @@
 package com.ogrencitasarruf.app.data.repository
 
 import com.ogrencitasarruf.app.data.datastore.AccentColor
+import com.ogrencitasarruf.app.data.datastore.CardDensity
+import com.ogrencitasarruf.app.data.datastore.ChartPaletteOption
+import com.ogrencitasarruf.app.data.datastore.FontSizeOption
 import com.ogrencitasarruf.app.data.datastore.PreferencesManager
 import com.ogrencitasarruf.app.data.datastore.ThemeMode
 import com.ogrencitasarruf.app.data.datastore.UserPreferences
@@ -53,6 +56,15 @@ class DefterRepository(
     // Theme & Security Preferences
     suspend fun setThemeMode(mode: ThemeMode) = prefs.setThemeMode(mode)
     suspend fun setAccentColor(color: AccentColor) = prefs.setAccentColor(color)
+    suspend fun setFontSizeOption(option: FontSizeOption) = prefs.setFontSizeOption(option)
+    suspend fun setCardDensity(density: CardDensity) = prefs.setCardDensity(density)
+    suspend fun setChartPaletteOption(palette: ChartPaletteOption) = prefs.setChartPaletteOption(palette)
+    suspend fun setDashboardCardVisibility(
+        recent: Boolean? = null,
+        goal: Boolean? = null,
+        tip: Boolean? = null,
+        chart: Boolean? = null
+    ) = prefs.setDashboardCardVisibility(recent = recent, goal = goal, tip = tip, chart = chart)
     suspend fun setAppLock(enabled: Boolean, pin: String?, biometricEnabled: Boolean) =
         prefs.setAppLock(enabled, pin, biometricEnabled)
     suspend fun clearAppLock() = prefs.clearAppLock()

@@ -20,9 +20,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.OfflineBolt
 import androidx.compose.material3.Button
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -31,8 +35,13 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,7 +56,7 @@ import com.ogrencitasarruf.app.ui.components.CategoryVisuals
 import com.ogrencitasarruf.app.ui.components.DefterCard
 import com.ogrencitasarruf.app.util.DateUtils
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun OnboardingScreen(
     viewModel: OnboardingViewModel,
@@ -204,13 +213,38 @@ fun OnboardingScreen(
                             } else {
                                 Text("Ayın hangi günü?", style = MaterialTheme.typography.labelLarge)
                                 Spacer(modifier = Modifier.height(6.dp))
-                                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    listOf(1, 5, 10, 15, 20, 25).forEach { day ->
-                                        FilterChip(
-                                            selected = state.allowanceDayOfMonth == day,
-                                            onClick = { viewModel.setAllowanceDayOfMonth(day) },
-                                            label = { Text("$day.") }
-                                        )
+                                var showAllowanceDatePicker by remember { mutableStateOf(false) }
+                                OutlinedButton(
+                                    onClick = { showAllowanceDatePicker = true },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(48.dp)
+                                ) {
+                                    Icon(Icons.Outlined.CalendarToday, contentDescription = null)
+                                    Spacer(modifier = Modifier.padding(horizontal = 4.dp))
+                                    Text("Her ayın ${state.allowanceDayOfMonth}. günü (Takvimden seç)")
+                                }
+                                if (showAllowanceDatePicker) {
+                                    val pickerState = rememberDatePickerState()
+                                    DatePickerDialog(
+                                        onDismissRequest = { showAllowanceDatePicker = false },
+                                        confirmButton = {
+                                            TextButton(onClick = {
+                                                pickerState.selectedDateMillis?.let { millis ->
+                                                    viewModel.setAllowanceDayOfMonth(DateUtils.toLocalDate(millis).dayOfMonth)
+                                                }
+                                                showAllowanceDatePicker = false
+                                            }) {
+                                                Text("Seç")
+                                            }
+                                        },
+                                        dismissButton = {
+                                            TextButton(onClick = { showAllowanceDatePicker = false }) {
+                                                Text("Vazgeç")
+                                            }
+                                        }
+                                    ) {
+                                        DatePicker(state = pickerState)
                                     }
                                 }
                             }

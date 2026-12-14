@@ -13,8 +13,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Button
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -26,6 +29,8 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,7 +46,6 @@ import com.ogrencitasarruf.app.data.local.entity.TransactionEntity
 import com.ogrencitasarruf.app.ui.components.CategoryVisuals
 import com.ogrencitasarruf.app.util.DateUtils
 import com.ogrencitasarruf.app.util.MoneyFormatter
-import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -49,6 +53,7 @@ fun AddEditTransactionSheet(
     categories: List<CategoryEntity>,
     recentCategoryIds: List<String>,
     editingTransaction: TransactionEntity?,
+    initialType: String = "expense",
     onDismiss: () -> Unit,
     onSave: (
         id: String?,
@@ -60,8 +65,8 @@ fun AddEditTransactionSheet(
     ) -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var type by remember(editingTransaction) {
-        mutableStateOf(editingTransaction?.type ?: "expense")
+    var type by remember(editingTransaction, initialType) {
+        mutableStateOf(editingTransaction?.type ?: initialType)
     }
     var amountText by remember(editingTransaction) {
         mutableStateOf(
@@ -194,26 +199,41 @@ fun AddEditTransactionSheet(
             Spacer(modifier = Modifier.height(14.dp))
             Text("Tarih", style = MaterialTheme.typography.titleMedium)
             Spacer(modifier = Modifier.height(6.dp))
-            val today = LocalDate.now()
-            val todayMs = DateUtils.toEpochMillis(today)
-            val yesterdayMs = DateUtils.toEpochMillis(today.minusDays(1))
-            val twoDaysAgoMs = DateUtils.toEpochMillis(today.minusDays(2))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = occurredAt == todayMs,
-                    onClick = { occurredAt = todayMs },
-                    label = { Text("Bugün") }
-                )
-                FilterChip(
-                    selected = occurredAt == yesterdayMs,
-                    onClick = { occurredAt = yesterdayMs },
-                    label = { Text("Dün") }
-                )
-                FilterChip(
-                    selected = occurredAt == twoDaysAgoMs,
-                    onClick = { occurredAt = twoDaysAgoMs },
-                    label = { Text(DateUtils.formatShortDayMonth(twoDaysAgoMs)) }
-                )
+            var showDatePicker by remember { mutableStateOf(false) }
+            OutlinedButton(
+                onClick = { showDatePicker = true },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+            ) {
+                Icon(Icons.Outlined.CalendarToday, contentDescription = null)
+                Spacer(modifier = Modifier.padding(horizontal = 4.dp))
+                Text(DateUtils.formatDateLabel(occurredAt))
+            }
+
+            if (showDatePicker) {
+                val datePickerState = rememberDatePickerState(initialSelectedDateMillis = occurredAt)
+                DatePickerDialog(
+                    onDismissRequest = { showDatePicker = false },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            datePickerState.selectedDateMillis?.let { picked ->
+                                val pickedDate = DateUtils.toLocalDate(picked)
+                                occurredAt = DateUtils.toEpochMillis(pickedDate)
+                            }
+                            showDatePicker = false
+                        }) {
+                            Text("Seç")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showDatePicker = false }) {
+                            Text("Vazgeç")
+                        }
+                    }
+                ) {
+                    DatePicker(state = datePickerState)
+                }
             }
 
             Spacer(modifier = Modifier.height(12.dp))

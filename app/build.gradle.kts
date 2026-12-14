@@ -16,15 +16,15 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.ogrencitasarruf.app"
+    namespace = "ogrencitasarruf.kinderlinux.com.github"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.ogrencitasarruf.app"
+        applicationId = "ogrencitasarruf.kinderlinux.com.github"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

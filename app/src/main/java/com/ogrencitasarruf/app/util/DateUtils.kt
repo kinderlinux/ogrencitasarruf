@@ -44,6 +44,14 @@ object DateUtils {
         return endOfDayMillis(ym.atEndOfMonth(), zoneId)
     }
 
+    fun startOfYearMillis(date: LocalDate = LocalDate.now(), zoneId: ZoneId = ZoneId.systemDefault()): Long {
+        return date.withDayOfYear(1).atStartOfDay(zoneId).toInstant().toEpochMilli()
+    }
+
+    fun endOfYearMillis(date: LocalDate = LocalDate.now(), zoneId: ZoneId = ZoneId.systemDefault()): Long {
+        return endOfDayMillis(date.withDayOfYear(date.lengthOfYear()), zoneId)
+    }
+
     fun formatDateLabel(epochMillis: Long, zoneId: ZoneId = ZoneId.systemDefault()): String {
         val date = toLocalDate(epochMillis, zoneId)
         val today = LocalDate.now(zoneId)

@@ -29,71 +29,71 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ogrencitasarruf.app.data.local.entity.EducationCardEntity
 import com.ogrencitasarruf.app.ui.components.DefterCard
+import com.ogrencitasarruf.app.ui.components.DefterTabHeader
 import com.ogrencitasarruf.app.ui.components.EmptyStateCard
 import com.ogrencitasarruf.app.ui.theme.LocalDefterColors
+import com.ogrencitasarruf.app.ui.theme.LocalDefterSpacing
 
 @Composable
 fun LearnScreen(viewModel: LearnViewModel) {
     val cards by viewModel.cards.collectAsStateWithLifecycle()
     val defterColors = LocalDefterColors.current
+    val spacing = LocalDefterSpacing.current
     var selectedCard by remember { mutableStateOf<EducationCardEntity?>(null) }
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp),
-        contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item {
-            Text("Finansal Bilgilendirme", style = MaterialTheme.typography.headlineMedium)
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "Çevrimdışı kısa kartlarla bütçe ve birikim temellerini incele.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+    Column(modifier = Modifier.fillMaxSize()) {
+        DefterTabHeader(
+            title = "Finansal Bilgilendirme",
+            subtitle = "Çevrimdışı kısa kartlarla bütçe ve birikim temelleri"
+        )
 
-        if (cards.isEmpty()) {
-            item {
-                EmptyStateCard(
-                    title = "İçerik yükleniyor",
-                    subtitle = "Eğitim kartları kısa süre içinde burada görünecek."
-                )
-            }
-        } else {
-            items(cards, key = { it.id }) { card ->
-                DefterCard(onClick = {
-                    selectedCard = card
-                    if (!card.isRead) {
-                        viewModel.markRead(card.id)
-                    }
-                }) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = card.title,
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.weight(1f)
-                        )
-                        if (card.isRead) {
-                            Icon(
-                                imageVector = Icons.Outlined.CheckCircle,
-                                contentDescription = "Okundu",
-                                tint = defterColors.income
-                            )
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = card.summary,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp),
+            contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(spacing.listSpacing)
+        ) {
+            if (cards.isEmpty()) {
+                item {
+                    EmptyStateCard(
+                        title = "İçerik yükleniyor",
+                        subtitle = "Eğitim kartları kısa süre içinde burada görünecek."
                     )
+                }
+            } else {
+                items(cards, key = { it.id }) { card ->
+                    DefterCard(onClick = {
+                        selectedCard = card
+                        if (!card.isRead) {
+                            viewModel.markRead(card.id)
+                        }
+                    }) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = card.title,
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.weight(1f)
+                            )
+                            if (card.isRead) {
+                                Icon(
+                                    imageVector = Icons.Outlined.CheckCircle,
+                                    contentDescription = "Okundu",
+                                    tint = defterColors.income
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = card.summary,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }

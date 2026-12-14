@@ -8,6 +8,7 @@ import com.ogrencitasarruf.app.data.local.entity.GoalEntity
 import com.ogrencitasarruf.app.data.local.entity.TransactionEntity
 import com.ogrencitasarruf.app.data.repository.DefterRepository
 import com.ogrencitasarruf.app.domain.usecase.BalanceCalculator
+import com.ogrencitasarruf.app.domain.usecase.CategoryBreakdownItem
 import com.ogrencitasarruf.app.domain.usecase.DueAllowancePeriod
 import com.ogrencitasarruf.app.domain.usecase.SavingTip
 import com.ogrencitasarruf.app.domain.usecase.TipsEngine
@@ -24,13 +25,18 @@ data class DashboardUiState(
     val totalBalanceMinor: Long = 0L,
     val monthIncomeMinor: Long = 0L,
     val monthExpenseMinor: Long = 0L,
+    val monthExpenseBreakdown: List<CategoryBreakdownItem> = emptyList(),
     val activeGoal: GoalEntity? = null,
     val recentTransactions: List<TransactionEntity> = emptyList(),
     val categories: List<CategoryEntity> = emptyList(),
     val categoryMap: Map<String, CategoryEntity> = emptyMap(),
     val recentCategoryIds: List<String> = emptyList(),
     val dueAllowances: List<DueAllowancePeriod> = emptyList(),
-    val topTip: SavingTip? = null
+    val topTip: SavingTip? = null,
+    val showRecent: Boolean = true,
+    val showGoal: Boolean = true,
+    val showTip: Boolean = true,
+    val showChart: Boolean = true
 )
 
 class DashboardViewModel(private val repository: DefterRepository) : ViewModel() {
@@ -42,14 +48,28 @@ class DashboardViewModel(private val repository: DefterRepository) : ViewModel()
         repository.observeAllTransactions(),
         repository.observeActiveCategories(),
         repository.observeGoals(),
+        repository.userPreferences,
         _dueAllowances
-    ) { profile, allTx, categories, goals, dueAllowances ->
+    ) { args ->
+        @Suppress("UNCHECKED_CAST")
+        val profile = args[0] as com.ogrencitasarruf.app.data.local.entity.ProfileEntity?
+        @Suppress("UNCHECKED_CAST")
+        val allTx = args[1] as List<TransactionEntity>
+        @Suppress("UNCHECKED_CAST")
+        val categories = args[2] as List<CategoryEntity>
+        @Suppress("UNCHECKED_CAST")
+        val goals = args[3] as List<GoalEntity>
+        val prefs = args[4] as com.ogrencitasarruf.app.data.datastore.UserPreferences
+        @Suppress("UNCHECKED_CAST")
+        val dueAllowances = args[5] as List<DueAllowancePeriod>
+
         val categoryMap = categories.associateBy { it.id }
         val totalBalance = BalanceCalculator.computeBalanceMinor(allTx)
         val monthStart = DateUtils.startOfMonthMillis()
         val monthEnd = DateUtils.endOfMonthMillis()
         val monthTx = allTx.filter { it.occurredAt in monthStart..monthEnd }
         val monthSummary = BalanceCalculator.computePeriodSummary(monthTx, categoryMap)
+        val monthBreakdown = BalanceCalculator.computeExpenseBreakdown(monthTx, categoryMap)
         val activeGoal = goals.firstOrNull { it.completedAt == null } ?: goals.firstOrNull()
         val tips = TipsEngine.generateTips(
             transactions = allTx,
@@ -63,13 +83,18 @@ class DashboardViewModel(private val repository: DefterRepository) : ViewModel()
             totalBalanceMinor = totalBalance,
             monthIncomeMinor = monthSummary.totalIncomeMinor,
             monthExpenseMinor = monthSummary.totalExpenseMinor,
+            monthExpenseBreakdown = monthBreakdown,
             activeGoal = activeGoal,
             recentTransactions = allTx.take(5),
             categories = categories,
             categoryMap = categoryMap,
             recentCategoryIds = allTx.map { it.categoryId }.distinct().take(6),
             dueAllowances = dueAllowances,
-            topTip = tips.firstOrNull()
+            topTip = tips.firstOrNull(),
+            showRecent = prefs.showDashboardRecent,
+            showGoal = prefs.showDashboardGoal,
+            showTip = prefs.showDashboardTip,
+            showChart = prefs.showDashboardChart
         )
     }.stateIn(
         scope = viewModelScope,

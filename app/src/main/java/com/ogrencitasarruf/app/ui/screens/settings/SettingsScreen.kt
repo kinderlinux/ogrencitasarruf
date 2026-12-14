@@ -21,8 +21,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -35,6 +38,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +53,9 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ogrencitasarruf.app.data.datastore.AccentColor
+import com.ogrencitasarruf.app.data.datastore.CardDensity
+import com.ogrencitasarruf.app.data.datastore.ChartPaletteOption
+import com.ogrencitasarruf.app.data.datastore.FontSizeOption
 import com.ogrencitasarruf.app.data.datastore.ThemeMode
 import com.ogrencitasarruf.app.ui.components.CategoryVisuals
 import com.ogrencitasarruf.app.ui.components.DefterCard
@@ -60,6 +67,7 @@ import com.ogrencitasarruf.app.util.MoneyFormatter
 fun SettingsScreen(
     viewModel: SettingsViewModel,
     onOpenCategories: () -> Unit,
+    onOpenAbout: () -> Unit,
     onBack: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -99,6 +107,7 @@ fun SettingsScreen(
                             )
                         }
                     }
+
                     Spacer(modifier = Modifier.height(14.dp))
                     Text("Vurgu Rengi", style = MaterialTheme.typography.titleMedium)
                     Spacer(modifier = Modifier.height(8.dp))
@@ -125,6 +134,72 @@ fun SettingsScreen(
                             }
                         }
                     }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Text("Yazı Boyutu", style = MaterialTheme.typography.titleMedium)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FontSizeOption.entries.forEach { option ->
+                            FilterChip(
+                                selected = state.preferences.fontSizeOption == option,
+                                onClick = { viewModel.setFontSizeOption(option) },
+                                label = { Text(option.label) }
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Text("Kart Yoğunluğu", style = MaterialTheme.typography.titleMedium)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CardDensity.entries.forEach { density ->
+                            FilterChip(
+                                selected = state.preferences.cardDensity == density,
+                                onClick = { viewModel.setCardDensity(density) },
+                                label = { Text(density.label) }
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Text("Grafik Renk Paleti", style = MaterialTheme.typography.titleMedium)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ChartPaletteOption.entries.forEach { palette ->
+                            FilterChip(
+                                selected = state.preferences.chartPaletteOption == palette,
+                                onClick = { viewModel.setChartPaletteOption(palette) },
+                                label = { Text(palette.label) }
+                            )
+                        }
+                    }
+                }
+            }
+
+            item {
+                DefterCard {
+                    Text("Ana Sayfa Kartları", style = MaterialTheme.typography.titleMedium)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    PreferenceToggleRow(
+                        label = "Hedef Özeti",
+                        checked = state.preferences.showDashboardGoal,
+                        onCheckedChange = { viewModel.setDashboardCardVisibility(goal = it) }
+                    )
+                    PreferenceToggleRow(
+                        label = "Grafik Özeti",
+                        checked = state.preferences.showDashboardChart,
+                        onCheckedChange = { viewModel.setDashboardCardVisibility(chart = it) }
+                    )
+                    PreferenceToggleRow(
+                        label = "Öneri Kartı",
+                        checked = state.preferences.showDashboardTip,
+                        onCheckedChange = { viewModel.setDashboardCardVisibility(tip = it) }
+                    )
+                    PreferenceToggleRow(
+                        label = "Son İşlemler",
+                        checked = state.preferences.showDashboardRecent,
+                        onCheckedChange = { viewModel.setDashboardCardVisibility(recent = it) }
+                    )
                 }
             }
 
@@ -213,11 +288,11 @@ fun SettingsScreen(
             }
 
             item {
-                DefterCard {
-                    Text("Veri ve Gizlilik", style = MaterialTheme.typography.titleMedium)
+                DefterCard(onClick = onOpenAbout) {
+                    Text("Hakkında", style = MaterialTheme.typography.titleMedium)
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Öğrenci Tasarruf Uygulaması v1.0.0 — Tüm veriler yalnızca cihazında saklanır, internet gerektirmez ve dışarı aktarılmaz.",
+                        text = "Uygulama sürümü ve geliştirici bilgileri",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -237,6 +312,7 @@ fun SettingsScreen(
         var period by remember { mutableStateOf(current?.period ?: "weekly") }
         var dayOfWeek by remember { mutableStateOf(current?.dayOfWeek ?: 1) }
         var dayOfMonth by remember { mutableStateOf(current?.dayOfMonth ?: 1) }
+        var showAllowanceDatePicker by remember { mutableStateOf(false) }
         var error by remember { mutableStateOf<String?>(null) }
 
         AlertDialog(
@@ -287,14 +363,15 @@ fun SettingsScreen(
                                 }
                             }
                         } else {
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                listOf(1, 5, 10, 15, 20, 25).forEach { d ->
-                                    FilterChip(
-                                        selected = dayOfMonth == d,
-                                        onClick = { dayOfMonth = d },
-                                        label = { Text("$d.") }
-                                    )
-                                }
+                            OutlinedButton(
+                                onClick = { showAllowanceDatePicker = true },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp)
+                            ) {
+                                Icon(Icons.Outlined.CalendarToday, contentDescription = null)
+                                Spacer(modifier = Modifier.padding(horizontal = 4.dp))
+                                Text("Her ayın $dayOfMonth. günü (Takvimden seç)")
                             }
                         }
                     }
@@ -326,6 +403,30 @@ fun SettingsScreen(
                 }
             }
         )
+
+        if (showAllowanceDatePicker) {
+            val pickerState = rememberDatePickerState()
+            DatePickerDialog(
+                onDismissRequest = { showAllowanceDatePicker = false },
+                confirmButton = {
+                    TextButton(onClick = {
+                        pickerState.selectedDateMillis?.let { millis ->
+                            dayOfMonth = DateUtils.toLocalDate(millis).dayOfMonth
+                        }
+                        showAllowanceDatePicker = false
+                    }) {
+                        Text("Seç")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showAllowanceDatePicker = false }) {
+                        Text("Vazgeç")
+                    }
+                }
+            ) {
+                DatePicker(state = pickerState)
+            }
+        }
     }
 
     if (showPinDialog) {
@@ -373,5 +474,23 @@ fun SettingsScreen(
                 }
             }
         )
+    }
+}
+
+@Composable
+private fun PreferenceToggleRow(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(text = label, style = MaterialTheme.typography.bodyLarge)
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }

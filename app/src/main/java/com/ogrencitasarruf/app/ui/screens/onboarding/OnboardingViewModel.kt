@@ -63,7 +63,7 @@ class OnboardingViewModel(private val repository: DefterRepository) : ViewModel(
     }
 
     fun setAllowanceDayOfMonth(day: Int) {
-        _uiState.update { it.copy(allowanceDayOfMonth = day.coerceIn(1, 28)) }
+        _uiState.update { it.copy(allowanceDayOfMonth = day.coerceIn(1, 31)) }
     }
 
     fun setThemeMode(mode: ThemeMode) {

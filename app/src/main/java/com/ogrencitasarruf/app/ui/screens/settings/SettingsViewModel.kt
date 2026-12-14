@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.ogrencitasarruf.app.data.datastore.AccentColor
+import com.ogrencitasarruf.app.data.datastore.CardDensity
+import com.ogrencitasarruf.app.data.datastore.ChartPaletteOption
+import com.ogrencitasarruf.app.data.datastore.FontSizeOption
 import com.ogrencitasarruf.app.data.datastore.ThemeMode
 import com.ogrencitasarruf.app.data.datastore.UserPreferences
 import com.ogrencitasarruf.app.data.local.entity.RecurringRuleEntity
@@ -38,6 +41,29 @@ class SettingsViewModel(private val repository: DefterRepository) : ViewModel() 
 
     fun setAccentColor(color: AccentColor) {
         viewModelScope.launch { repository.setAccentColor(color) }
+    }
+
+    fun setFontSizeOption(option: FontSizeOption) {
+        viewModelScope.launch { repository.setFontSizeOption(option) }
+    }
+
+    fun setCardDensity(density: CardDensity) {
+        viewModelScope.launch { repository.setCardDensity(density) }
+    }
+
+    fun setChartPaletteOption(palette: ChartPaletteOption) {
+        viewModelScope.launch { repository.setChartPaletteOption(palette) }
+    }
+
+    fun setDashboardCardVisibility(
+        recent: Boolean? = null,
+        goal: Boolean? = null,
+        tip: Boolean? = null,
+        chart: Boolean? = null
+    ) {
+        viewModelScope.launch {
+            repository.setDashboardCardVisibility(recent = recent, goal = goal, tip = tip, chart = chart)
+        }
     }
 
     fun saveAllowance(

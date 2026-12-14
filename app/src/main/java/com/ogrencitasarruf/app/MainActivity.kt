@@ -33,7 +33,10 @@ class MainActivity : FragmentActivity() {
 
             DefterTheme(
                 themeMode = state.preferences.themeMode,
-                accentColor = state.preferences.accentColor
+                accentColor = state.preferences.accentColor,
+                fontSizeOption = state.preferences.fontSizeOption,
+                cardDensity = state.preferences.cardDensity,
+                chartPaletteOption = state.preferences.chartPaletteOption
             ) {
                 when {
                     !state.isReady -> {

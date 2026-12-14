@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,14 +19,18 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.ArrowDownward
+import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -43,8 +48,10 @@ import com.ogrencitasarruf.app.data.local.entity.CategoryEntity
 import com.ogrencitasarruf.app.data.local.entity.TransactionEntity
 import com.ogrencitasarruf.app.ui.components.CategoryVisuals
 import com.ogrencitasarruf.app.ui.components.DefterCard
+import com.ogrencitasarruf.app.ui.components.DefterTabHeader
 import com.ogrencitasarruf.app.ui.components.EmptyStateCard
 import com.ogrencitasarruf.app.ui.theme.LocalDefterColors
+import com.ogrencitasarruf.app.ui.theme.LocalDefterSpacing
 import com.ogrencitasarruf.app.util.DateUtils
 import com.ogrencitasarruf.app.util.MoneyFormatter
 
@@ -54,15 +61,19 @@ fun TransactionsScreen(
     onOpenCategories: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val spacing = LocalDefterSpacing.current
     var showAddSheet by remember { mutableStateOf(false) }
+    var sheetInitialType by remember { mutableStateOf("expense") }
     var editingTx by remember { mutableStateOf<TransactionEntity?>(null) }
     var deletingTx by remember { mutableStateOf<TransactionEntity?>(null) }
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
                     editingTx = null
+                    sheetInitialType = "expense"
                     showAddSheet = true
                 },
                 containerColor = MaterialTheme.colorScheme.primary,
@@ -76,66 +87,103 @@ fun TransactionsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp)
         ) {
-            Spacer(modifier = Modifier.height(12.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            DefterTabHeader(
+                title = "İşlemler",
+                subtitle = "Gelir ve gider kayıtların",
+                trailing = {
+                    TextButton(onClick = onOpenCategories) {
+                        Icon(Icons.Outlined.Category, contentDescription = null)
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Kategoriler")
+                    }
+                }
+            )
+
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp)
             ) {
-                Text("İşlemler", style = MaterialTheme.typography.headlineMedium)
-                TextButton(onClick = onOpenCategories) {
-                    Icon(Icons.Outlined.Category, contentDescription = null)
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Kategoriler")
-                }
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                TxTypeFilter.entries.forEach { filter ->
-                    FilterChip(
-                        selected = state.typeFilter == filter,
-                        onClick = { viewModel.setTypeFilter(filter) },
-                        label = { Text(filter.label) }
-                    )
-                }
-                TxPeriodFilter.entries.forEach { period ->
-                    FilterChip(
-                        selected = state.periodFilter == period,
-                        onClick = { viewModel.setPeriodFilter(period) },
-                        label = { Text(period.label) }
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            if (state.transactions.isEmpty()) {
-                EmptyStateCard(
-                    title = "Henüz işlem yok",
-                    subtitle = "Sağ alttaki + düğmesiyle ilk gelir veya gider kaydını ekleyebilirsin."
-                )
-            } else {
-                LazyColumn(
-                    contentPadding = PaddingValues(bottom = 88.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    items(state.transactions, key = { it.id }) { tx ->
-                        val cat = state.categoryMap[tx.categoryId]
-                        TransactionRowCard(
-                            transaction = tx,
-                            category = cat,
-                            onClick = {
-                                editingTx = tx
-                                showAddSheet = true
-                            },
-                            onDeleteClick = { deletingTx = tx }
+                    FilledTonalButton(
+                        onClick = {
+                            editingTx = null
+                            sheetInitialType = "expense"
+                            showAddSheet = true
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                    ) {
+                        Icon(Icons.Outlined.ArrowUpward, contentDescription = null)
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Harcama Ekle")
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            editingTx = null
+                            sheetInitialType = "income"
+                            showAddSheet = true
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                    ) {
+                        Icon(Icons.Outlined.ArrowDownward, contentDescription = null)
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Gelir Ekle")
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    TxTypeFilter.entries.forEach { filter ->
+                        FilterChip(
+                            selected = state.typeFilter == filter,
+                            onClick = { viewModel.setTypeFilter(filter) },
+                            label = { Text(filter.label) }
                         )
+                    }
+                    TxPeriodFilter.entries.forEach { period ->
+                        FilterChip(
+                            selected = state.periodFilter == period,
+                            onClick = { viewModel.setPeriodFilter(period) },
+                            label = { Text(period.label) }
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                if (state.transactions.isEmpty()) {
+                    EmptyStateCard(
+                        title = "Henüz işlem yok",
+                        subtitle = "Harcama veya gelir ekle düğmesiyle ilk kaydını ekleyebilirsin."
+                    )
+                } else {
+                    LazyColumn(
+                        contentPadding = PaddingValues(bottom = 88.dp),
+                        verticalArrangement = Arrangement.spacedBy(spacing.listSpacing)
+                    ) {
+                        items(state.transactions, key = { it.id }) { tx ->
+                            val cat = state.categoryMap[tx.categoryId]
+                            TransactionRowCard(
+                                transaction = tx,
+                                category = cat,
+                                onClick = {
+                                    editingTx = tx
+                                    showAddSheet = true
+                                },
+                                onDeleteClick = { deletingTx = tx }
+                            )
+                        }
                     }
                 }
             }
@@ -147,6 +195,7 @@ fun TransactionsScreen(
             categories = state.categories,
             recentCategoryIds = state.recentCategoryIds,
             editingTransaction = editingTx,
+            initialType = sheetInitialType,
             onDismiss = { showAddSheet = false },
             onSave = { id, type, amountMinor, categoryId, occurredAt, note ->
                 viewModel.saveTransaction(id, type, amountMinor, categoryId, occurredAt, note)

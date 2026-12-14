@@ -9,7 +9,14 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.ogrencitasarruf.app.data.datastore.AccentColor
+import com.ogrencitasarruf.app.data.datastore.CardDensity
+import com.ogrencitasarruf.app.data.datastore.ChartPaletteOption
+import com.ogrencitasarruf.app.data.datastore.FontSizeOption
 import com.ogrencitasarruf.app.data.datastore.ThemeMode
 
 @Immutable
@@ -18,6 +25,12 @@ data class DefterExtendedColors(
     val expense: Color,
     val amber: Color,
     val border: Color
+)
+
+@Immutable
+data class DefterSpacing(
+    val cardPadding: Dp,
+    val listSpacing: Dp
 )
 
 val LocalDefterColors = staticCompositionLocalOf {
@@ -29,10 +42,24 @@ val LocalDefterColors = staticCompositionLocalOf {
     )
 }
 
+val LocalDefterSpacing = staticCompositionLocalOf {
+    DefterSpacing(
+        cardPadding = 16.dp,
+        listSpacing = 12.dp
+    )
+}
+
+val LocalDefterChartPalette = staticCompositionLocalOf {
+    ChartPaletteClassic
+}
+
 @Composable
 fun DefterTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     accentColor: AccentColor = AccentColor.SAGE,
+    fontSizeOption: FontSizeOption = FontSizeOption.NORMAL,
+    cardDensity: CardDensity = CardDensity.NORMAL,
+    chartPaletteOption: ChartPaletteOption = ChartPaletteOption.CLASSIC,
     content: @Composable () -> Unit
 ) {
     val darkTheme = when (themeMode) {
@@ -103,7 +130,28 @@ fun DefterTheme(
         )
     }
 
-    CompositionLocalProvider(LocalDefterColors provides extended) {
+    val spacing = DefterSpacing(
+        cardPadding = cardDensity.paddingDp.dp,
+        listSpacing = cardDensity.spacingDp.dp
+    )
+
+    val chartPalette = when (chartPaletteOption) {
+        ChartPaletteOption.CLASSIC -> ChartPaletteClassic
+        ChartPaletteOption.EARTH -> ChartPaletteEarth
+    }
+
+    val currentDensity = LocalDensity.current
+    val scaledDensity = Density(
+        density = currentDensity.density,
+        fontScale = currentDensity.fontScale * fontSizeOption.scale
+    )
+
+    CompositionLocalProvider(
+        LocalDefterColors provides extended,
+        LocalDefterSpacing provides spacing,
+        LocalDefterChartPalette provides chartPalette,
+        LocalDensity provides scaledDensity
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = DefterTypography,

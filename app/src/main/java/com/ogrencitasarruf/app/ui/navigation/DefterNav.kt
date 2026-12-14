@@ -37,6 +37,7 @@ import com.ogrencitasarruf.app.ui.screens.learn.LearnScreen
 import com.ogrencitasarruf.app.ui.screens.learn.LearnViewModel
 import com.ogrencitasarruf.app.ui.screens.onboarding.OnboardingScreen
 import com.ogrencitasarruf.app.ui.screens.onboarding.OnboardingViewModel
+import com.ogrencitasarruf.app.ui.screens.settings.AboutScreen
 import com.ogrencitasarruf.app.ui.screens.settings.SettingsScreen
 import com.ogrencitasarruf.app.ui.screens.settings.SettingsViewModel
 import com.ogrencitasarruf.app.ui.screens.simulation.SimulationScreen
@@ -52,6 +53,7 @@ sealed class Dest(val route: String, val label: String, val icon: ImageVector? =
     data object Goals : Dest("goals", "Hedefler", Icons.Outlined.Flag)
     data object Learn : Dest("learn", "Öğren", Icons.Outlined.MenuBook)
     data object Settings : Dest("settings", "Ayarlar")
+    data object About : Dest("about", "Hakkında")
     data object Categories : Dest("categories", "Kategoriler")
     data object Simulation : Dest("simulation", "Birikim Simülatörü")
 }
@@ -157,8 +159,12 @@ fun DefterNavHost(
                 SettingsScreen(
                     viewModel = vm,
                     onOpenCategories = { navController.navigate(Dest.Categories.route) },
+                    onOpenAbout = { navController.navigate(Dest.About.route) },
                     onBack = { navController.popBackStack() }
                 )
+            }
+            composable(Dest.About.route) {
+                AboutScreen(onBack = { navController.popBackStack() })
             }
             composable(Dest.Categories.route) {
                 val vm: CategoriesViewModel = viewModel(factory = CategoriesViewModel.Factory(repository))

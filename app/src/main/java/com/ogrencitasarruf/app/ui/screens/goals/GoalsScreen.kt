@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -41,8 +42,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ogrencitasarruf.app.data.local.entity.GoalEntity
 import com.ogrencitasarruf.app.ui.components.DefterCard
+import com.ogrencitasarruf.app.ui.components.DefterTabHeader
 import com.ogrencitasarruf.app.ui.components.EmptyStateCard
 import com.ogrencitasarruf.app.ui.theme.LocalDefterColors
+import com.ogrencitasarruf.app.ui.theme.LocalDefterSpacing
 import com.ogrencitasarruf.app.util.MoneyFormatter
 
 @Composable
@@ -52,11 +55,13 @@ fun GoalsScreen(
 ) {
     val goals by viewModel.goals.collectAsStateWithLifecycle()
     val defterColors = LocalDefterColors.current
+    val spacing = LocalDefterSpacing.current
     var showAddGoalDialog by remember { mutableStateOf(false) }
     var contributionTarget by remember { mutableStateOf<Pair<GoalEntity, Boolean>?>(null) } // Goal, isAdd
     var deletingGoal by remember { mutableStateOf<GoalEntity?>(null) }
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { showAddGoalDialog = true },
@@ -67,18 +72,24 @@ fun GoalsScreen(
             }
         }
     ) { innerPadding ->
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp),
-            contentPadding = PaddingValues(top = 12.dp, bottom = 88.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            item {
-                Text("Birikim Hedefleri", style = MaterialTheme.typography.headlineMedium)
-                Spacer(modifier = Modifier.height(10.dp))
-                DefterCard(onClick = onOpenSimulation) {
+            DefterTabHeader(
+                title = "Birikim Hedefleri",
+                subtitle = "Hedeflerini takip et ve simülasyon dene"
+            )
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp),
+                contentPadding = PaddingValues(top = 4.dp, bottom = 88.dp),
+                verticalArrangement = Arrangement.spacedBy(spacing.listSpacing)
+            ) {
+                item {
+                    DefterCard(onClick = onOpenSimulation) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
@@ -186,6 +197,7 @@ fun GoalsScreen(
                     }
                 }
             }
+        }
         }
     }
 
