@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.ogrencitasarruf.app.data.local.entity.CategoryEntity
 import com.ogrencitasarruf.app.data.local.entity.GoalEntity
 import com.ogrencitasarruf.app.data.local.entity.TransactionEntity
+import com.ogrencitasarruf.app.data.remote.UpdateCheckState
+import com.ogrencitasarruf.app.data.remote.UpdateChecker
 import com.ogrencitasarruf.app.data.repository.DefterRepository
 import com.ogrencitasarruf.app.domain.usecase.BalanceCalculator
 import com.ogrencitasarruf.app.domain.usecase.CategoryBreakdownItem
@@ -16,7 +18,9 @@ import com.ogrencitasarruf.app.util.DateUtils
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -36,12 +40,14 @@ data class DashboardUiState(
     val showRecent: Boolean = true,
     val showGoal: Boolean = true,
     val showTip: Boolean = true,
-    val showChart: Boolean = true
+    val showChart: Boolean = true,
+    val updateCheckState: UpdateCheckState = UpdateCheckState.Idle
 )
 
 class DashboardViewModel(private val repository: DefterRepository) : ViewModel() {
 
     private val _dueAllowances = MutableStateFlow<List<DueAllowancePeriod>>(emptyList())
+    private val _updateCheckState = MutableStateFlow<UpdateCheckState>(UpdateCheckState.Idle)
 
     val uiState: StateFlow<DashboardUiState> = combine(
         repository.observeProfile(),
@@ -49,7 +55,8 @@ class DashboardViewModel(private val repository: DefterRepository) : ViewModel()
         repository.observeActiveCategories(),
         repository.observeGoals(),
         repository.userPreferences,
-        _dueAllowances
+        _dueAllowances,
+        _updateCheckState
     ) { args ->
         @Suppress("UNCHECKED_CAST")
         val profile = args[0] as com.ogrencitasarruf.app.data.local.entity.ProfileEntity?
@@ -62,6 +69,7 @@ class DashboardViewModel(private val repository: DefterRepository) : ViewModel()
         val prefs = args[4] as com.ogrencitasarruf.app.data.datastore.UserPreferences
         @Suppress("UNCHECKED_CAST")
         val dueAllowances = args[5] as List<DueAllowancePeriod>
+        val updateState = args[6] as UpdateCheckState
 
         val categoryMap = categories.associateBy { it.id }
         val totalBalance = BalanceCalculator.computeBalanceMinor(allTx)
@@ -94,7 +102,8 @@ class DashboardViewModel(private val repository: DefterRepository) : ViewModel()
             showRecent = prefs.showDashboardRecent,
             showGoal = prefs.showDashboardGoal,
             showTip = prefs.showDashboardTip,
-            showChart = prefs.showDashboardChart
+            showChart = prefs.showDashboardChart,
+            updateCheckState = updateState
         )
     }.stateIn(
         scope = viewModelScope,
@@ -104,6 +113,35 @@ class DashboardViewModel(private val repository: DefterRepository) : ViewModel()
 
     init {
         refreshDueAllowances()
+        checkUpdateBackgroundIfNeeded()
+    }
+
+    private fun checkUpdateBackgroundIfNeeded() {
+        viewModelScope.launch {
+            val prefs = repository.userPreferences.first()
+            val now = System.currentTimeMillis()
+            val twentyFourHours = 24 * 60 * 60 * 1000L
+            if (now - prefs.lastUpdateCheckEpoch > twentyFourHours) {
+                repository.setLastUpdateCheckEpoch(now)
+                val result = UpdateChecker.checkForUpdates()
+                if (result is UpdateCheckState.UpdateAvailable) {
+                    _updateCheckState.value = result
+                }
+            }
+        }
+    }
+
+    fun checkUpdateManual() {
+        viewModelScope.launch {
+            _updateCheckState.value = UpdateCheckState.Checking
+            repository.setLastUpdateCheckEpoch(System.currentTimeMillis())
+            val result = UpdateChecker.checkForUpdates()
+            _updateCheckState.value = result
+        }
+    }
+
+    fun dismissUpdateDialog() {
+        _updateCheckState.value = UpdateCheckState.Idle
     }
 
     fun refreshDueAllowances() {

@@ -10,12 +10,19 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 @Serializable
+data class GitHubAssetDto(
+    @SerialName("name") val name: String = "",
+    @SerialName("browser_download_url") val browserDownloadUrl: String = ""
+)
+
+@Serializable
 data class GitHubReleaseDto(
     @SerialName("tag_name") val tagName: String = "",
     @SerialName("name") val name: String = "",
     @SerialName("body") val body: String? = null,
     @SerialName("html_url") val htmlUrl: String = "",
-    @SerialName("published_at") val publishedAt: String? = null
+    @SerialName("published_at") val publishedAt: String? = null,
+    @SerialName("assets") val assets: List<GitHubAssetDto> = emptyList()
 )
 
 sealed interface UpdateCheckState {
@@ -26,7 +33,8 @@ sealed interface UpdateCheckState {
         val latestVersion: String,
         val releaseName: String,
         val releaseNotes: String,
-        val releaseUrl: String
+        val releaseUrl: String,
+        val apkDownloadUrl: String
     ) : UpdateCheckState
     data class Error(val message: String) : UpdateCheckState
 }
@@ -55,12 +63,17 @@ object UpdateChecker {
                 val latestVersion = dto.tagName.removePrefix("v").trim()
                 val currentVersion = BuildConfig.VERSION_NAME
 
+                val apkAsset = dto.assets.firstOrNull { it.name.endsWith(".apk", ignoreCase = true) }
+                val apkUrl = apkAsset?.browserDownloadUrl?.takeIf { it.startsWith("https://github.com/kinderlinux/ogrencitasarruf/") }
+                    ?: "$REPO_URL/releases/download/v$latestVersion/OgrenciTasarruf-v$latestVersion-debug.apk"
+
                 if (isNewerVersion(latestVersion, currentVersion)) {
                     UpdateCheckState.UpdateAvailable(
                         latestVersion = latestVersion,
                         releaseName = dto.name.ifBlank { "v$latestVersion" },
                         releaseNotes = dto.body?.trim()?.takeIf { it.isNotEmpty() } ?: "Yeni sürüm yayınlandı.",
-                        releaseUrl = dto.htmlUrl.ifBlank { "$REPO_URL/releases/latest" }
+                        releaseUrl = dto.htmlUrl.ifBlank { "$REPO_URL/releases/latest" },
+                        apkDownloadUrl = apkUrl
                     )
                 } else {
                     UpdateCheckState.UpToDate(currentVersion = currentVersion)
@@ -73,7 +86,7 @@ object UpdateChecker {
         }
     }
 
-    private fun isNewerVersion(latest: String, current: String): Boolean {
+    fun isNewerVersion(latest: String, current: String): Boolean {
         fun parse(v: String): List<Int> = v.split(".").mapNotNull { part ->
             part.takeWhile { c -> c.isDigit() }.toIntOrNull()
         }

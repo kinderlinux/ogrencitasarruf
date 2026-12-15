@@ -1,6 +1,8 @@
 package com.ogrencitasarruf.app.ui.screens.dashboard
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -10,14 +12,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FloatingActionButton
@@ -36,9 +41,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ogrencitasarruf.app.data.remote.UpdateCheckState
 import com.ogrencitasarruf.app.ui.components.DefterCard
 import com.ogrencitasarruf.app.ui.components.DefterTabHeader
 import com.ogrencitasarruf.app.ui.components.EmptyStateCard
@@ -62,6 +70,7 @@ fun DashboardScreen(
     val spacing = LocalDefterSpacing.current
     var showAddSheet by remember { mutableStateOf(false) }
     var sheetInitialType by remember { mutableStateOf("expense") }
+    val uriHandler = LocalUriHandler.current
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -92,8 +101,27 @@ fun DashboardScreen(
                 title = greeting,
                 subtitle = "Bu ay ne kadar harcayabilirim?",
                 trailing = {
-                    IconButton(onClick = onOpenSettings) {
-                        Icon(Icons.Outlined.Settings, contentDescription = "Ayarlar")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box {
+                            IconButton(onClick = viewModel::checkUpdateManual) {
+                                Icon(
+                                    imageVector = Icons.Outlined.SystemUpdate,
+                                    contentDescription = "Güncellemeleri Denetle"
+                                )
+                            }
+                            if (state.updateCheckState is UpdateCheckState.UpdateAvailable) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(10.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.error)
+                                        .align(Alignment.TopEnd)
+                                )
+                            }
+                        }
+                        IconButton(onClick = onOpenSettings) {
+                            Icon(Icons.Outlined.Settings, contentDescription = "Ayarlar")
+                        }
                     }
                 }
             )
@@ -333,6 +361,14 @@ fun DashboardScreen(
                 }
             }
         }
+    }
+
+    if (state.updateCheckState !is UpdateCheckState.Idle) {
+        UpdateDialog(
+            updateState = state.updateCheckState,
+            onDismiss = viewModel::dismissUpdateDialog,
+            onOpenBrowser = { url -> uriHandler.openUri(url) }
+        )
     }
 
     if (showAddSheet) {

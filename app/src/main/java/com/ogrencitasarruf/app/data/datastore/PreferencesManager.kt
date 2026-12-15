@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -84,7 +85,8 @@ data class UserPreferences(
     val lockType: String = "PIN", // "PIN", "PATTERN", "PASSWORD"
     val lockSecretHash: String? = null,
     val securityQuestion: String? = null,
-    val securityAnswerHash: String? = null
+    val securityAnswerHash: String? = null,
+    val lastUpdateCheckEpoch: Long = 0L
 )
 
 class PreferencesManager(private val context: Context) {
@@ -108,6 +110,7 @@ class PreferencesManager(private val context: Context) {
         val LOCK_SECRET_HASH = stringPreferencesKey("lock_secret_hash")
         val SECURITY_QUESTION = stringPreferencesKey("security_question")
         val SECURITY_ANSWER_HASH = stringPreferencesKey("security_answer_hash")
+        val LAST_UPDATE_CHECK_EPOCH = longPreferencesKey("last_update_check_epoch")
     }
 
     val preferencesFlow: Flow<UserPreferences> = context.dataStore.data.map { prefs ->
@@ -134,7 +137,8 @@ class PreferencesManager(private val context: Context) {
             lockType = effectiveLockType,
             lockSecretHash = effectiveSecretHash,
             securityQuestion = prefs[Keys.SECURITY_QUESTION],
-            securityAnswerHash = prefs[Keys.SECURITY_ANSWER_HASH]
+            securityAnswerHash = prefs[Keys.SECURITY_ANSWER_HASH],
+            lastUpdateCheckEpoch = prefs[Keys.LAST_UPDATE_CHECK_EPOCH] ?: 0L
         )
     }
 
@@ -226,6 +230,10 @@ class PreferencesManager(private val context: Context) {
 
     suspend fun setLastSeenVersionCode(code: Int) {
         context.dataStore.edit { it[Keys.LAST_SEEN_VERSION_CODE] = code }
+    }
+
+    suspend fun setLastUpdateCheckEpoch(epoch: Long) {
+        context.dataStore.edit { it[Keys.LAST_UPDATE_CHECK_EPOCH] = epoch }
     }
 
     fun verifySecret(inputSecret: String, storedHash: String?): Boolean {

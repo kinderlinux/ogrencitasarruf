@@ -63,5 +63,16 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           name: Öğrenci Tasarruf v${{ steps.apk.outputs.version }}
+          body: |
+            ## Öğrenci Tasarruf v${{ steps.apk.outputs.version }}
+
+            ### 🚀 Yenilikler ve Geliştirmeler
+            - **Çoklu Kilit Yöntemleri:** PIN koduna ek olarak 3x3 Desen (Pattern) ve Yazılı Şifre (Password) kilit seçenekleri eklendi.
+            - **Güvenli Kurtarma:** Zorunlu güvenlik sorusu ve şifrelenmiş cevap doğrulamasıyla "Şifremi unuttum" akışı güvenceye alındı.
+            - **Biyometrik Entegrasyon:** Parmak izi / yüz tanıma desteği yeni kilit yöntemleriyle tam uyumlu hale getirildi.
+            - **Uygulama İçi Güncelleme & İndirme:** Sağ üstteki güncelleme butonu üzerinden tek tıkla APK indirip yükleme (`FileProvider` & PackageInstaller) akışı eklendi.
+            - **Otomatik Sürüm Kontrolü:** Arka planda periyodik sürüm denetimi ve "Neler Yeni?" sürüm notları entegrasyonu.
+
+            📦 **İndirilebilir APK:** `OgrenciTasarruf-v${{ steps.apk.outputs.version }}-debug.apk`
           generate_release_notes: true
           files: ${{ steps.apk.outputs.file }}
