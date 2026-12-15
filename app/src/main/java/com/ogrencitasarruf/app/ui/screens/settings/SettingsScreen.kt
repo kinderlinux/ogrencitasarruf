@@ -364,14 +364,24 @@ fun SettingsScreen(
                             }
                         } else {
                             OutlinedButton(
-                                onClick = { showAllowanceDatePicker = true },
+                                onClick = { showAllowanceDatePicker = !showAllowanceDatePicker },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(48.dp)
-                            ) {
+                                ) {
                                 Icon(Icons.Outlined.CalendarToday, contentDescription = null)
                                 Spacer(modifier = Modifier.padding(horizontal = 4.dp))
                                 Text("Her ayın $dayOfMonth. günü (Takvimden seç)")
+                            }
+                            if (showAllowanceDatePicker) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                com.ogrencitasarruf.app.ui.components.DefterMiniCalendar(
+                                    selectedDate = java.time.LocalDate.now().withDayOfMonth(dayOfMonth.coerceIn(1, java.time.LocalDate.now().lengthOfMonth())),
+                                    onDateSelected = { pickedDate ->
+                                        dayOfMonth = pickedDate.dayOfMonth
+                                        showAllowanceDatePicker = false
+                                    }
+                                )
                             }
                         }
                     }
@@ -403,30 +413,6 @@ fun SettingsScreen(
                 }
             }
         )
-
-        if (showAllowanceDatePicker) {
-            val pickerState = rememberDatePickerState()
-            DatePickerDialog(
-                onDismissRequest = { showAllowanceDatePicker = false },
-                confirmButton = {
-                    TextButton(onClick = {
-                        pickerState.selectedDateMillis?.let { millis ->
-                            dayOfMonth = DateUtils.toLocalDate(millis).dayOfMonth
-                        }
-                        showAllowanceDatePicker = false
-                    }) {
-                        Text("Seç")
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showAllowanceDatePicker = false }) {
-                        Text("Vazgeç")
-                    }
-                }
-            ) {
-                DatePicker(state = pickerState)
-            }
-        }
     }
 
     if (showPinDialog) {

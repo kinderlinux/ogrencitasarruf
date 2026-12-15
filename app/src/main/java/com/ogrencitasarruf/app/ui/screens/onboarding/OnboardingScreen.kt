@@ -215,7 +215,7 @@ fun OnboardingScreen(
                                 Spacer(modifier = Modifier.height(6.dp))
                                 var showAllowanceDatePicker by remember { mutableStateOf(false) }
                                 OutlinedButton(
-                                    onClick = { showAllowanceDatePicker = true },
+                                    onClick = { showAllowanceDatePicker = !showAllowanceDatePicker },
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(48.dp)
@@ -225,27 +225,14 @@ fun OnboardingScreen(
                                     Text("Her ayın ${state.allowanceDayOfMonth}. günü (Takvimden seç)")
                                 }
                                 if (showAllowanceDatePicker) {
-                                    val pickerState = rememberDatePickerState()
-                                    DatePickerDialog(
-                                        onDismissRequest = { showAllowanceDatePicker = false },
-                                        confirmButton = {
-                                            TextButton(onClick = {
-                                                pickerState.selectedDateMillis?.let { millis ->
-                                                    viewModel.setAllowanceDayOfMonth(DateUtils.toLocalDate(millis).dayOfMonth)
-                                                }
-                                                showAllowanceDatePicker = false
-                                            }) {
-                                                Text("Seç")
-                                            }
-                                        },
-                                        dismissButton = {
-                                            TextButton(onClick = { showAllowanceDatePicker = false }) {
-                                                Text("Vazgeç")
-                                            }
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    com.ogrencitasarruf.app.ui.components.DefterMiniCalendar(
+                                        selectedDate = java.time.LocalDate.now().withDayOfMonth(state.allowanceDayOfMonth.coerceIn(1, java.time.LocalDate.now().lengthOfMonth())),
+                                        onDateSelected = { pickedDate ->
+                                            viewModel.setAllowanceDayOfMonth(pickedDate.dayOfMonth)
+                                            showAllowanceDatePicker = false
                                         }
-                                    ) {
-                                        DatePicker(state = pickerState)
-                                    }
+                                    )
                                 }
                             }
                         }

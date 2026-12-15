@@ -10,13 +10,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -50,8 +48,7 @@ import com.ogrencitasarruf.app.util.MoneyFormatter
 
 @Composable
 fun GoalsScreen(
-    viewModel: GoalsViewModel,
-    onOpenSimulation: () -> Unit
+    viewModel: GoalsViewModel
 ) {
     val goals by viewModel.goals.collectAsStateWithLifecycle()
     val defterColors = LocalDefterColors.current
@@ -79,7 +76,7 @@ fun GoalsScreen(
         ) {
             DefterTabHeader(
                 title = "Birikim Hedefleri",
-                subtitle = "Hedeflerini takip et ve simülasyon dene"
+                subtitle = "Hedeflerini belirle ve ilerlemeni takip et"
             )
             LazyColumn(
                 modifier = Modifier
@@ -88,123 +85,100 @@ fun GoalsScreen(
                 contentPadding = PaddingValues(top = 4.dp, bottom = 88.dp),
                 verticalArrangement = Arrangement.spacedBy(spacing.listSpacing)
             ) {
-                item {
-                    DefterCard(onClick = onOpenSimulation) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Calculate,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
+                if (goals.isEmpty()) {
+                    item {
+                        EmptyStateCard(
+                            title = "Bir hedef belirle",
+                            subtitle = "Sağ alttaki + düğmesiyle kitap, kurs veya başka bir hedef için birikim planı oluştur."
                         )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Sanal Birikim Simülatörü", style = MaterialTheme.typography.titleMedium)
-                            Text(
-                                "Düzenli eklemelerle birikiminin zaman içinde nasıl büyüyebileceğini gör.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
                     }
-                }
-            }
+                } else {
+                    items(goals, key = { it.id }) { goal ->
+                        val remaining = (goal.targetAmountMinor - goal.savedAmountMinor).coerceAtLeast(0L)
+                        val progress = (goal.savedAmountMinor.toFloat() / goal.targetAmountMinor.coerceAtLeast(1L).toFloat())
+                            .coerceIn(0f, 1f)
+                        val pct = ((goal.savedAmountMinor * 100L) / goal.targetAmountMinor.coerceAtLeast(1L)).toInt().coerceIn(0, 100)
+                        val isCompleted = goal.savedAmountMinor >= goal.targetAmountMinor
 
-            if (goals.isEmpty()) {
-                item {
-                    EmptyStateCard(
-                        title = "Bir hedef belirle",
-                        subtitle = "Sağ alttaki + düğmesiyle kitap, kurs veya başka bir hedef için birikim planı oluştur."
-                    )
-                }
-            } else {
-                items(goals, key = { it.id }) { goal ->
-                    val remaining = (goal.targetAmountMinor - goal.savedAmountMinor).coerceAtLeast(0L)
-                    val progress = (goal.savedAmountMinor.toFloat() / goal.targetAmountMinor.coerceAtLeast(1L).toFloat())
-                        .coerceIn(0f, 1f)
-                    val pct = ((goal.savedAmountMinor * 100L) / goal.targetAmountMinor.coerceAtLeast(1L)).toInt().coerceIn(0, 100)
-                    val isCompleted = goal.savedAmountMinor >= goal.targetAmountMinor
-
-                    DefterCard {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(goal.name, style = MaterialTheme.typography.titleMedium)
-                                if (isCompleted) {
-                                    Text(
-                                        text = "Hedef tamamlandı",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = defterColors.income
+                        DefterCard {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(goal.name, style = MaterialTheme.typography.titleMedium)
+                                    if (isCompleted) {
+                                        Text(
+                                            text = "Hedef tamamlandı",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = defterColors.income
+                                        )
+                                    }
+                                }
+                                IconButton(onClick = { deletingGoal = goal }) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Delete,
+                                        contentDescription = "Hedefi Sil",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
-                            IconButton(onClick = { deletingGoal = goal }) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Delete,
-                                    contentDescription = "Hedefi Sil",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+
+                            Spacer(modifier = Modifier.height(6.dp))
+                            LinearProgressIndicator(
+                                progress = { progress },
+                                modifier = Modifier.fillMaxWidth(),
+                                color = if (isCompleted) defterColors.income else defterColors.amber
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = "${MoneyFormatter.formatMinor(goal.savedAmountMinor, showDecimals = false)} / ${MoneyFormatter.formatMinor(goal.targetAmountMinor, showDecimals = false)}",
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                                Text(
+                                    text = "%$pct • Kalan ${MoneyFormatter.formatMinor(remaining, showDecimals = false)}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                        }
 
-                        Spacer(modifier = Modifier.height(6.dp))
-                        LinearProgressIndicator(
-                            progress = { progress },
-                            modifier = Modifier.fillMaxWidth(),
-                            color = if (isCompleted) defterColors.income else defterColors.amber
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                text = "${MoneyFormatter.formatMinor(goal.savedAmountMinor, showDecimals = false)} / ${MoneyFormatter.formatMinor(goal.targetAmountMinor, showDecimals = false)}",
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                            Text(
-                                text = "%$pct • Kalan ${MoneyFormatter.formatMinor(remaining, showDecimals = false)}",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(
-                                onClick = { contributionTarget = goal to true },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(44.dp)
-                            ) {
-                                Text("Para Ekle")
-                            }
-                            OutlinedButton(
-                                onClick = { contributionTarget = goal to false },
-                                enabled = goal.savedAmountMinor > 0L,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(44.dp)
-                            ) {
-                                Text("Para Çıkar")
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(
+                                    onClick = { contributionTarget = goal to true },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(44.dp)
+                                ) {
+                                    Text("Para Ekle")
+                                }
+                                OutlinedButton(
+                                    onClick = { contributionTarget = goal to false },
+                                    enabled = goal.savedAmountMinor > 0L,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(44.dp)
+                                ) {
+                                    Text("Para Çıkar")
+                                }
                             }
                         }
                     }
                 }
             }
-        }
         }
     }
 
     if (showAddGoalDialog) {
         var name by remember { mutableStateOf("") }
         var targetInput by remember { mutableStateOf("") }
-        var error by remember { mutableStateOf<String?>(null) }
+        var nameError by remember { mutableStateOf<String?>(null) }
+        var targetError by remember { mutableStateOf<String?>(null) }
 
         AlertDialog(
             onDismissRequest = { showAddGoalDialog = false },
@@ -215,41 +189,45 @@ fun GoalsScreen(
                         value = name,
                         onValueChange = {
                             name = it
-                            error = null
+                            nameError = null
                         },
-                        label = { Text("Hedef Adı") },
+                        label = { Text("Hedef Adı *") },
                         placeholder = { Text("Örn. Kitap Seti") },
                         singleLine = true,
+                        isError = nameError != null,
+                        supportingText = nameError?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = targetInput,
                         onValueChange = {
                             targetInput = it
-                            error = null
+                            targetError = null
                         },
-                        label = { Text("Hedef Tutar (₺)") },
+                        label = { Text("Hedef Tutar (₺) *") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
+                        isError = targetError != null,
+                        supportingText = targetError?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
                         modifier = Modifier.fillMaxWidth()
                     )
-                    error?.let {
-                        Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-                    }
                 }
             },
             confirmButton = {
                 TextButton(onClick = {
+                    var valid = true
                     if (name.isBlank()) {
-                        error = "Hedef adı gir."
-                        return@TextButton
+                        nameError = "Hedef adı zorunlu."
+                        valid = false
                     }
                     val amount = MoneyFormatter.parseToMinor(targetInput, requirePositive = true)
                     if (amount == null) {
-                        error = "Geçerli bir tutar gir."
-                        return@TextButton
+                        targetError = "Hedef tutar zorunlu (0'dan büyük olmalı)."
+                        valid = false
                     }
-                    viewModel.createGoal(name, amount, null)
+                    if (!valid) return@TextButton
+
+                    viewModel.createGoal(name.trim(), amount!!, null)
                     showAddGoalDialog = false
                 }) {
                     Text("Oluştur")
@@ -266,7 +244,7 @@ fun GoalsScreen(
     contributionTarget?.let { (goal, isAdd) ->
         var amountInput by remember { mutableStateOf("") }
         var noteInput by remember { mutableStateOf("") }
-        var error by remember { mutableStateOf<String?>(null) }
+        var amountError by remember { mutableStateOf<String?>(null) }
 
         AlertDialog(
             onDismissRequest = { contributionTarget = null },
@@ -278,11 +256,13 @@ fun GoalsScreen(
                         value = amountInput,
                         onValueChange = {
                             amountInput = it
-                            error = null
+                            amountError = null
                         },
-                        label = { Text("Tutar (₺)") },
+                        label = { Text("Tutar (₺) *") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
+                        isError = amountError != null,
+                        supportingText = amountError?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
@@ -292,16 +272,13 @@ fun GoalsScreen(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
-                    error?.let {
-                        Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-                    }
                 }
             },
             confirmButton = {
                 TextButton(onClick = {
                     val amount = MoneyFormatter.parseToMinor(amountInput, requirePositive = true)
                     if (amount == null) {
-                        error = "Geçerli bir tutar gir."
+                        amountError = "Geçerli bir tutar gir (0'dan büyük olmalı)."
                         return@TextButton
                     }
                     val signed = if (isAdd) amount else -amount

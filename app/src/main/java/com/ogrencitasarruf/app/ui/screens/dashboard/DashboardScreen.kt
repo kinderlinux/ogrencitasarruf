@@ -345,6 +345,9 @@ fun DashboardScreen(
             onSave = { _, type, amountMinor, categoryId, occurredAt, note ->
                 viewModel.saveQuickTransaction(type, amountMinor, categoryId, occurredAt, note)
                 showAddSheet = false
+            },
+            onAddCustomCategory = { name, type, iconKey, colorKey, onCreated ->
+                viewModel.addCustomCategory(name, type, iconKey, colorKey, onCreated)
             }
         )
     }

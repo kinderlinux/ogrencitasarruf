@@ -145,6 +145,19 @@ class DashboardViewModel(private val repository: DefterRepository) : ViewModel()
         }
     }
 
+    fun addCustomCategory(
+        name: String,
+        type: String,
+        iconKey: String,
+        colorKey: String,
+        onCreated: (String) -> Unit
+    ) {
+        viewModelScope.launch {
+            val newId = repository.addCustomCategory(name, type, iconKey, colorKey)
+            onCreated(newId)
+        }
+    }
+
     class Factory(private val repository: DefterRepository) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {

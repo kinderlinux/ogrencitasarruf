@@ -35,6 +35,14 @@ class OnboardingViewModel(private val repository: DefterRepository) : ViewModel(
     val uiState: StateFlow<OnboardingUiState> = _uiState.asStateFlow()
 
     fun nextStep() {
+        val state = _uiState.value
+        if (state.step == 1 && state.allowanceEnabled) {
+            val parsed = MoneyFormatter.parseToMinor(state.allowanceAmountInput, requirePositive = true)
+            if (parsed == null) {
+                _uiState.update { it.copy(errorMessage = "Harçlık tutarı zorunlu (0'dan büyük olmalı).") }
+                return
+            }
+        }
         _uiState.update { it.copy(step = (it.step + 1).coerceAtMost(2), errorMessage = null) }
     }
 

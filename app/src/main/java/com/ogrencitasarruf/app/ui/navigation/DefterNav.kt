@@ -40,8 +40,6 @@ import com.ogrencitasarruf.app.ui.screens.onboarding.OnboardingViewModel
 import com.ogrencitasarruf.app.ui.screens.settings.AboutScreen
 import com.ogrencitasarruf.app.ui.screens.settings.SettingsScreen
 import com.ogrencitasarruf.app.ui.screens.settings.SettingsViewModel
-import com.ogrencitasarruf.app.ui.screens.simulation.SimulationScreen
-import com.ogrencitasarruf.app.ui.screens.simulation.SimulationViewModel
 import com.ogrencitasarruf.app.ui.screens.transactions.TransactionsScreen
 import com.ogrencitasarruf.app.ui.screens.transactions.TransactionsViewModel
 
@@ -55,7 +53,6 @@ sealed class Dest(val route: String, val label: String, val icon: ImageVector? =
     data object Settings : Dest("settings", "Ayarlar")
     data object About : Dest("about", "Hakkında")
     data object Categories : Dest("categories", "Kategoriler")
-    data object Simulation : Dest("simulation", "Birikim Simülatörü")
 }
 
 private val bottomTabs = listOf(
@@ -145,10 +142,7 @@ fun DefterNavHost(
             }
             composable(Dest.Goals.route) {
                 val vm: GoalsViewModel = viewModel(factory = GoalsViewModel.Factory(repository))
-                GoalsScreen(
-                    viewModel = vm,
-                    onOpenSimulation = { navController.navigate(Dest.Simulation.route) }
-                )
+                GoalsScreen(viewModel = vm)
             }
             composable(Dest.Learn.route) {
                 val vm: LearnViewModel = viewModel(factory = LearnViewModel.Factory(repository))
@@ -169,13 +163,6 @@ fun DefterNavHost(
             composable(Dest.Categories.route) {
                 val vm: CategoriesViewModel = viewModel(factory = CategoriesViewModel.Factory(repository))
                 CategoriesScreen(
-                    viewModel = vm,
-                    onBack = { navController.popBackStack() }
-                )
-            }
-            composable(Dest.Simulation.route) {
-                val vm: SimulationViewModel = viewModel(factory = SimulationViewModel.Factory(repository))
-                SimulationScreen(
                     viewModel = vm,
                     onBack = { navController.popBackStack() }
                 )

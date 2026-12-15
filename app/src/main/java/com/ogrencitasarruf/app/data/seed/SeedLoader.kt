@@ -4,7 +4,6 @@ import android.content.Context
 import com.ogrencitasarruf.app.data.local.AppDatabase
 import com.ogrencitasarruf.app.data.local.entity.CategoryEntity
 import com.ogrencitasarruf.app.data.local.entity.EducationCardEntity
-import com.ogrencitasarruf.app.data.local.entity.SimulationScenarioEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -29,15 +28,6 @@ data class SeedEducationCard(
     val tip: String,
     val category: String,
     val sortOrder: Int
-)
-
-@Serializable
-data class SeedSimulationScenario(
-    val id: String,
-    val name: String,
-    val description: String,
-    val annualRateBp: Int,
-    val note: String
 )
 
 @Serializable
@@ -85,20 +75,6 @@ class SeedLoader(
                     category = it.category,
                     sortOrder = it.sortOrder,
                     isRead = false
-                )
-            }
-        )
-
-        val simJson = context.assets.open("seed/simulation_scenarios.json").bufferedReader().use { it.readText() }
-        val seedSim = json.decodeFromString<List<SeedSimulationScenario>>(simJson)
-        database.simulationDao().insertScenariosIgnore(
-            seedSim.map {
-                SimulationScenarioEntity(
-                    id = it.id,
-                    name = it.name,
-                    description = it.description,
-                    annualRateBp = it.annualRateBp,
-                    note = it.note
                 )
             }
         )

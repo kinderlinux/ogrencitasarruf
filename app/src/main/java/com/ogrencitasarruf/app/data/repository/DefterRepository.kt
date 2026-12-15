@@ -14,8 +14,6 @@ import com.ogrencitasarruf.app.data.local.entity.GoalContributionEntity
 import com.ogrencitasarruf.app.data.local.entity.GoalEntity
 import com.ogrencitasarruf.app.data.local.entity.ProfileEntity
 import com.ogrencitasarruf.app.data.local.entity.RecurringRuleEntity
-import com.ogrencitasarruf.app.data.local.entity.SimulationRunEntity
-import com.ogrencitasarruf.app.data.local.entity.SimulationScenarioEntity
 import com.ogrencitasarruf.app.data.local.entity.TransactionEntity
 import com.ogrencitasarruf.app.data.seed.SeedLoader
 import com.ogrencitasarruf.app.domain.usecase.AllowanceDueCalculator
@@ -74,9 +72,10 @@ class DefterRepository(
     fun observeActiveCategories(): Flow<List<CategoryEntity>> = db.categoryDao().observeActiveCategories()
     fun observeAllCategories(): Flow<List<CategoryEntity>> = db.categoryDao().observeAllCategories()
 
-    suspend fun addCustomCategory(name: String, type: String, iconKey: String, colorKey: String) {
+    suspend fun addCustomCategory(name: String, type: String, iconKey: String, colorKey: String): String {
+        val id = "cat_custom_${UUID.randomUUID()}"
         val cat = CategoryEntity(
-            id = "cat_custom_${UUID.randomUUID()}",
+            id = id,
             name = name.trim(),
             type = type,
             iconKey = iconKey,
@@ -86,6 +85,7 @@ class DefterRepository(
             sortOrder = 100
         )
         db.categoryDao().upsert(cat)
+        return id
     }
 
     suspend fun updateCategory(category: CategoryEntity) {
@@ -231,28 +231,4 @@ class DefterRepository(
     suspend fun getEducationCard(id: String): EducationCardEntity? = db.educationCardDao().getById(id)
     suspend fun markEducationRead(id: String, isRead: Boolean = true) =
         db.educationCardDao().markRead(id, isRead)
-
-    // Simulation
-    fun observeScenarios(): Flow<List<SimulationScenarioEntity>> = db.simulationDao().observeScenarios()
-    fun observeRecentSimulationRuns(): Flow<List<SimulationRunEntity>> = db.simulationDao().observeRecentRuns()
-
-    suspend fun recordSimulationRun(
-        scenarioId: String,
-        startMinor: Long,
-        monthlyMinor: Long,
-        months: Int,
-        resultMinor: Long
-    ) {
-        db.simulationDao().insertRun(
-            SimulationRunEntity(
-                id = UUID.randomUUID().toString(),
-                scenarioId = scenarioId,
-                startAmountMinor = startMinor,
-                monthlyAmountMinor = monthlyMinor,
-                months = months,
-                resultAmountMinor = resultMinor,
-                createdAt = System.currentTimeMillis()
-            )
-        )
-    }
 }

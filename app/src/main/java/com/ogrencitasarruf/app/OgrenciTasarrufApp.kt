@@ -4,6 +4,9 @@ import android.app.Application
 import androidx.room.Room
 import com.ogrencitasarruf.app.data.datastore.PreferencesManager
 import com.ogrencitasarruf.app.data.local.AppDatabase
+import com.ogrencitasarruf.app.data.local.MIGRATION_1_2
+import com.ogrencitasarruf.app.data.local.MIGRATION_1_3
+import com.ogrencitasarruf.app.data.local.MIGRATION_2_3
 import com.ogrencitasarruf.app.data.repository.DefterRepository
 import com.ogrencitasarruf.app.data.seed.SeedLoader
 
@@ -12,7 +15,9 @@ class AppContainer(application: Application) {
         application,
         AppDatabase::class.java,
         "ogrenci_tasarruf.db"
-    ).build()
+    )
+        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_1_3)
+        .build()
 
     val preferencesManager = PreferencesManager(application)
     val seedLoader = SeedLoader(application, database)

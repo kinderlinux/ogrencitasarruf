@@ -200,6 +200,9 @@ fun TransactionsScreen(
             onSave = { id, type, amountMinor, categoryId, occurredAt, note ->
                 viewModel.saveTransaction(id, type, amountMinor, categoryId, occurredAt, note)
                 showAddSheet = false
+            },
+            onAddCustomCategory = { name, type, iconKey, colorKey, onCreated ->
+                viewModel.addCustomCategory(name, type, iconKey, colorKey, onCreated)
             }
         )
     }

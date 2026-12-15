@@ -36,30 +36,192 @@
     "sortOrder": 4
   },
   {
-    "id": "edu_inflation_basics",
-    "title": "Enflasyon ve Alım Gücü",
-    "summary": "Paranın değeri zamanla değişebilir; bekleyen nakdin alım gücü azalabilir.",
-    "body": "Enflasyon, genel fiyatların zaman içinde artması ve aynı parayla daha az ürün alınabilmesi demektir. Bu yüzden uzun vadeli hedefler planlarken hedef tutarını dönem dönem gözden geçirmek gerçekçi kalmanı sağlar.",
-    "tip": "Birikim hedeflerinin tutarını birkaç ayda bir güncel fiyatlara göre kontrol et.",
-    "category": "enflasyon",
+    "id": "edu_meal_planning",
+    "title": "Yemekhane ve Beslenme Planı",
+    "summary": "Kampüs yemekhanesi ve evde hazırlık, yemek masrafını yarıya indirir.",
+    "body": "Dışarıda sipariş vermek veya kafeteryada atıştırmak öğrenci bütçesini en hızlı tüketen kalemdir. Okul yemekhanesini aktif kullanmak ve yanına küçük bir sandviç veya meyve almak harcamalarını ciddi oranda düşürür.",
+    "tip": "Haftalık yemekhane menüsünü inceleyip gideceğin günleri önceden belirle.",
+    "category": "yemek",
     "sortOrder": 5
   },
   {
-    "id": "edu_saving_habit",
-    "title": "Önce Hedefe Ayır, Sonra Harca",
-    "summary": "Ay sonunda kalanı biriktirmek yerine, başında küçük bir pay ayır.",
-    "body": "Birikim için genellikle 'ay sonunda ne kalırsa' yaklaşımı uygulanır ve çoğu zaman bir şey kalmaz. Bunun yerine harçlık veya burs geldiğinde küçük de olsa belirlediğin tutarı hedefine aktarmak daha sürdürülebilirdir.",
-    "tip": "Haftalık 50 TL bile bir yılda 2.600 TL'nin üzerinde birikim oluşturur.",
-    "category": "birikim",
+    "id": "edu_transport_student",
+    "title": "Ulaşımda Öğrenci İndirimi",
+    "summary": "Abonman ve öğrenci kartı fırsatlarını gözden kaçırma.",
+    "body": "Şehir içi toplu taşımada aylık öğrenci abonmanı kullanmak tekli basımlara göre çok avantajlıdır. Yürüme mesafesindeki yerler için yürümeyi tercih etmek hem bütçeye hem de sağlığa katkı sağlar.",
+    "tip": "Ulaşım kartını son güne bırakmadan aylık abonmanla doldur.",
+    "category": "ulasim",
     "sortOrder": 6
   },
   {
-    "id": "edu_subscriptions",
-    "title": "Abonelik Kontrolü",
-    "summary": "Kullanmadığın dijital abonelikler sessiz gider oluşturur.",
-    "body": "Öğrenci indirimli olsa bile aynı anda birden fazla platform aboneliği bütçeyi yorabilir. Ayda bir kez abonelik listene bakıp son 30 günde hiç kullanmadıklarını durdurmak hızlı bir tasarruf alanı açar.",
-    "tip": "Abonelik yenileme tarihlerini not ederek gereksiz yenilemeleri önleyebilirsin.",
-    "category": "tasarruf",
+    "id": "edu_subscriptions_audit",
+    "title": "Abonelik Denetimi",
+    "summary": "Kullanmadığın dijital platform aboneliklerini durdur.",
+    "body": "Öğrenci indirimli olsa bile birden fazla dizi, müzik veya depolama aboneliği ay sonunda toplamda yüksek bir tutara ulaşır. Aktif kullanmadığın üyelikleri dondurmak veya arkadaşlarınla aile planına geçmek tasarruf sağlar.",
+    "tip": "Son 30 günde hiç açmadığın platform üyeliğini hemen iptal et.",
+    "category": "abonelik",
     "sortOrder": 7
+  },
+  {
+    "id": "edu_emergency_fund",
+    "title": "Öğrenci Acil Durum Birikimi",
+    "summary": "Aniden çıkan harcamalar için küçük bir kenar parası oluştur.",
+    "body": "Beklenmedik bir sağlık harcaması, otobüs bileti veya ders materyali çıktığında zorlanmamak için küçük bir acil durum fonu hayat kurtarır. Bu fona dokunmamak, harçlığın bittiği anlarda güvence sağlar.",
+    "tip": "İlk hedefini '500 TL Acil Durum Fonu' olarak belirleyebilirsin.",
+    "category": "birikim",
+    "sortOrder": 8
+  },
+  {
+    "id": "edu_goal_setting",
+    "title": "Net ve Ulaşılabilir Hedef Koy",
+    "summary": "Soyut tasarruf yerine somut hedefler motivasyonu artırır.",
+    "body": "'Para biriktireceğim' demek yerine 'Gelecek ayki konser bileti için 400 TL' şeklinde somut hedef belirlemek başarma ihtimalini yükseltir. Hedefe yaklaştıkça birikim yapma isteğin güçlenir.",
+    "tip": "Hedefler sekmesinde ilk hedefini küçük bir tutarla hemen oluştur.",
+    "category": "birikim",
+    "sortOrder": 9
+  },
+  {
+    "id": "edu_books_library",
+    "title": "Kitap ve Ders Notu Tasarrufu",
+    "summary": "Pahalı kaynak kitaplar yerine kütüphane ve dijital arşivleri kullan.",
+    "body": "Ders kitaplarını sıfır almak yerine okul kütüphanesinden ödünç alabilir, üst sınıflarla not takası yapabilir veya PDF versiyonlarından faydalanabilirsin. Bu sayede her dönem yüzlerce lira tasarruf edebilirsin.",
+    "tip": "Dönem başında ders kaynaklarını almadan önce üst sınıflara ve kütüphaneye sor.",
+    "category": "egitim",
+    "sortOrder": 10
+  },
+  {
+    "id": "edu_second_hand",
+    "title": "İkinci El ve Eşya Paylaşımı",
+    "summary": "Elektronik, kitap ve yurt eşyalarında ikinci el alternatifleri değerlendir.",
+    "body": "Az kullanılmış ikinci el eşyalar, sıfır ürün kalitesinde olup çok daha uygun fiyata bulunabilir. Dönem sonlarında mezun olan öğrencilerin sattığı eşyaları takip etmek harika fırsatlar sunar.",
+    "tip": "İhtiyacın olan bir eşyayı almadan önce ikinci el platformlarını kontrol et.",
+    "category": "ikinci_el",
+    "sortOrder": 11
+  },
+  {
+    "id": "edu_side_hustle",
+    "title": "Part-Time ve Ek Gelir İmkânları",
+    "summary": "Derslerini aksatmadan yeteneklerinle ek gelir elde et.",
+    "body": "Özel ders vermek, serbest çeviri/tasarım yapmak veya okulda kısmi zamanlı öğrenci olarak çalışmak bütçeni rahatlatır. Ek gelir elde ederken kazandığın parayı doğrudan birikim hedefine aktarabilirsin.",
+    "tip": "Üniversitenin Kısmi Zamanlı Öğrenci kontenjan başvurularını takip et.",
+    "category": "ek_gelir",
+    "sortOrder": 12
+  },
+  {
+    "id": "edu_inflation_effect",
+    "title": "Enflasyon ve Alım Gücü",
+    "summary": "Fiyat artışlarına karşı bütçeni güncel tut.",
+    "body": "Zaman içinde mal ve hizmet fiyatlarının artması alım gücünü etkiler. Bu yüzden birikim hedeflerinin tutarlarını dönemsel olarak gözden geçirmek ve paranı atıl tutmamak önemlidir.",
+    "tip": "Uzun vadeli hedeflerinin tutarlarını 3-4 ayda bir güncellemeyi unutma.",
+    "category": "enflasyon",
+    "sortOrder": 13
+  },
+  {
+    "id": "edu_saving_first",
+    "title": "Önce Kendine Ödeme Yap",
+    "summary": "Harçlık yatar yatmaz birikim payını kenara ayır.",
+    "body": "Genellikle yapılan hata, ay sonunda kardan biriktirmeye çalışmaktır. Bunun yerine harçlığın veya bursun yattığı ilk gün belirlediğin küçük bir tutarı hedefine ayırıp kalanla ayı geçirmek en etkili yöntemdir.",
+    "tip": "Gelir eklediğin an hedef hesabına ufak da olsa katkı sağla.",
+    "category": "birikim",
+    "sortOrder": 14
+  },
+  {
+    "id": "edu_market_shopping",
+    "title": "Planlı Market Alışverişi",
+    "summary": "Alışverişe aç gitme ve mutlaka liste hazırla.",
+    "body": "Liste olmadan yapılan market alışverişlerinde ihtiyacın olmayan ürünleri alma ihtimali çok yüksektir. Ayrıca indirimli zincir marketleri ve kendi markalı (private label) temel ürünleri tercih etmek faturayı düşürür.",
+    "tip": "Markete gitmeden önce telefonuna 3 maddelik kısa bir liste yaz.",
+    "category": "yemek",
+    "sortOrder": 15
+  },
+  {
+    "id": "edu_stationery_bulk",
+    "title": "Kırtasiye ve Defter Tasarrufu",
+    "summary": "Toplu kırtasiye alımı ve dijital not tutma yöntemleri.",
+    "body": "Her ders için ayrı süslü defterler almak yerine çok konulu tek bir defter veya dijital not alma uygulamaları kullanabilirsin. Kalem ve kağıt gibi sarf malzemelerini arkadaşlarınla paket halinde almak maliyeti böler.",
+    "tip": "Dönem başında kırtasiye ihtiyaçlarını arkadaşınla ortak paket olarak al.",
+    "category": "egitim",
+    "sortOrder": 16
+  },
+  {
+    "id": "edu_dorm_bills",
+    "title": "Yurt ve Ev Faturalarında Tasarruf",
+    "summary": "Gereksiz elektrik ve su kullanımını engelle.",
+    "body": "Evde kalıyorsan oda aydınlatmalarını LED ampulle değiştirmek, cihazları prizde bırakmamak ve ısıtıcı kullanımını dengelemek faturalarda gözle görülür fark yaratır.",
+    "tip": "Kullanmadığın şarj aletlerini ve uzatmalı prizleri düğmesinden kapat.",
+    "category": "tasarruf",
+    "sortOrder": 17
+  },
+  {
+    "id": "edu_student_discounts",
+    "title": "Öğrenci İndirimlerini İste",
+    "summary": "Sinema, müze, yazılım ve mağazalarda öğrencilik avantajını kullan.",
+    "body": "Pek çok marka, müze, teknoloji şirketi ve ulaşım firması öğrencilere özel ciddi indirimler sunar. Kimlik kartını her zaman yanında taşıyarak ödeme yapmadan önce öğrenci indirimi olup olmadığını sor.",
+    "tip": "Yazılım ve abonelik alırken öğrenci e-postan (.edu.tr) ile kaydol.",
+    "category": "tasarruf",
+    "sortOrder": 18
+  },
+  {
+    "id": "edu_capsule_wardrobe",
+    "title": "Kıyafet Alışverişinde Sadeleş",
+    "summary": "Moda akımları yerine birbiriyle kombine edilebilir temel parçalar seç.",
+    "body": "Sadece bir kez giyeceğin kıyafetler yerine birbiriyle uyumlu temel renklerde parçalar seçmek hem gardırobunu sadeleştirir hem de giyim harcamalarını sınırlar. Sezon sonu indirimleri de iyi fırsatlardır.",
+    "tip": "Bir kıyafet alırken dolabındaki en az 3 parçayla uyup uymadığına bak.",
+    "category": "tasarruf",
+    "sortOrder": 19
+  },
+  {
+    "id": "edu_social_budget",
+    "title": "Sosyal Hayatı Bütçeyi Zorlamadan Yaşa",
+    "summary": "Ücretsiz etkinlikler ve kampüs kulüpleri harika birer alternatiftir.",
+    "body": "Arkadaşlarınla vakit geçirmek için her zaman pahalı kafeler gerekmez. Parklarda oturmak, kampüs içi kulüp etkinliklerine katılmak, ücretsiz müze ve sergileri gezmek hem keyifli hem de bütçe dostudur.",
+    "tip": "Hafta sonu planı yaparken şehrindeki ücretsiz kültür-sanat etkinliklerini araştır.",
+    "category": "tasarruf",
+    "sortOrder": 20
+  },
+  {
+    "id": "edu_travel_early",
+    "title": "Erken Bilet ve Yolculuk Planı",
+    "summary": "Memleket ve tatil seyahatlerinde biletini önceden al.",
+    "body": "Otobüs ve tren biletleri son günlere kaldığında fiyatlar yükselebilir veya yer kalmayabilir. Sınav ve tatil takvimine göre seyahat günlerini erken belirleyip biletini önceden almak tasarruf sağlar.",
+    "tip": "Akademik takvim açıklanır açıklanmaz tatil dönüş biletlerini incele.",
+    "category": "ulasim",
+    "sortOrder": 21
+  },
+  {
+    "id": "edu_campus_sports",
+    "title": "Spor ve Hobilerde Kampüs İmkânları",
+    "summary": "Özel salonlar yerine okulun spor tesislerinden yararlan.",
+    "body": "Pahalı özel fitness salonları yerine üniversitenin spor salonları, yüzme havuzu ve açık saha imkânları öğrenciler için çok daha uygundur veya ücretsizdir.",
+    "tip": "Okulun spor tesisleri üyelik şartlarını ve öğrenci saatlerini öğren.",
+    "category": "tasarruf",
+    "sortOrder": 22
+  },
+  {
+    "id": "edu_discount_trap",
+    "title": "İndirim Tuzağına Düşme",
+    "summary": "'%50 İndirimde' olması, o ürüne ihtiyacın olduğu anlamına gelmez.",
+    "body": "Bir ürün 1.000 TL yerine 600 TL'ye düşmüşse ve sen ona ihtiyaç duymuyorsan 400 TL tasarruf etmiş olmazsın, 600 TL harcamış olursun! Gerçek tasarruf, ihtiyaç duymadığın şeyi almamaktır.",
+    "tip": "İndirimli ürün görürsen önce 'Bu listede var mıydı?' sorusunu sor.",
+    "category": "ihtiyac_istek",
+    "sortOrder": 23
+  },
+  {
+    "id": "edu_lifestyle_creep",
+    "title": "Gelir Artışında Harcamayı Dengele",
+    "summary": "Burs veya ek gelir kazandığında harcamalarını hemen yükseltme.",
+    "body": "Gelir arttıkça harcamaların da kendiliğinden artması finansal sıkışıklığın temel sebebidir. Burs veya hediye para aldığında ekstra tutarın çoğunu birikim hedefine aktarmak seni öne geçirir.",
+    "tip": "Eline geçen beklenmedik paraların en az yarısını birikim hedefine koy.",
+    "category": "butce",
+    "sortOrder": 24
+  },
+  {
+    "id": "edu_compounding_small",
+    "title": "Küçük Birikimlerin Büyük Gücü",
+    "summary": "Damlaya damlaya göl olur; sabırlı ve istikrarlı ol.",
+    "body": "Günde sadece 20 TL biriktirmek ayda 600 TL, yılda 7.200 TL eder! Küçük tutarları küçümsemeyin. Önemli olan miktardan ziyade her dönem aksatmadan birikim yapma disiplinidir.",
+    "tip": "Uygulamadaki 'Hedefler' sekmesinde ilerlemeni haftalık olarak takip et.",
+    "category": "birikim",
+    "sortOrder": 25
   }
 ]
