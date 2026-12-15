@@ -35,27 +35,40 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
+import java.time.temporal.WeekFields
 import java.util.Locale
 
 @Composable
 fun DefterMiniCalendar(
     selectedDate: LocalDate,
     onDateSelected: (LocalDate) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    weekStartDay: String = "MONDAY",
+    showWeekNumbers: Boolean = false
 ) {
     val trLocale = remember { Locale.Builder().setLanguage("tr").setRegion("TR").build() }
     val monthFormatter = remember { DateTimeFormatter.ofPattern("MMMM yyyy", trLocale) }
     var displayedMonth by remember(selectedDate) { mutableStateOf(YearMonth.from(selectedDate)) }
     val today = remember { LocalDate.now() }
 
-    val daysOfWeek = listOf("Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz")
+    val isSundayStart = weekStartDay.equals("SUNDAY", ignoreCase = true)
+    val daysOfWeek = if (isSundayStart) {
+        listOf("Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt")
+    } else {
+        listOf("Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz")
+    }
 
     val firstDayOfMonth = displayedMonth.atDay(1)
     val dayOfWeekValue = firstDayOfMonth.dayOfWeek.value // 1 (Mon) .. 7 (Sun)
-    val emptyLeadingSlots = dayOfWeekValue - 1
+    val emptyLeadingSlots = if (isSundayStart) {
+        if (dayOfWeekValue == 7) 0 else dayOfWeekValue
+    } else {
+        dayOfWeekValue - 1
+    }
     val daysInMonth = displayedMonth.lengthOfMonth()
 
     val totalSlots = emptyLeadingSlots + daysInMonth
@@ -128,6 +141,15 @@ fun DefterMiniCalendar(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
+                if (showWeekNumbers) {
+                    Text(
+                        text = "Hf",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(0.6f),
+                        textAlign = TextAlign.Center
+                    )
+                }
                 daysOfWeek.forEach { dayHeader ->
                     Text(
                         text = dayHeader,
@@ -143,10 +165,29 @@ fun DefterMiniCalendar(
 
             // Days Grid
             for (rowIndex in 0 until rows) {
+                val rowFirstDayNum = rowIndex * 7 - emptyLeadingSlots + 1
+                val sampleDate = if (rowFirstDayNum in 1..daysInMonth) {
+                    displayedMonth.atDay(rowFirstDayNum)
+                } else {
+                    displayedMonth.atDay(rowFirstDayNum.coerceIn(1, daysInMonth))
+                }
+                val weekNum = sampleDate.get(WeekFields.of(if (isSundayStart) DayOfWeek.SUNDAY else DayOfWeek.MONDAY, 4).weekOfYear())
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    if (showWeekNumbers) {
+                        Text(
+                            text = weekNum.toString(),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                            modifier = Modifier.weight(0.6f),
+                            textAlign = TextAlign.Center
+                        )
+                    }
+
                     for (colIndex in 0 until 7) {
                         val slotIndex = rowIndex * 7 + colIndex
                         val dayNumber = slotIndex - emptyLeadingSlots + 1

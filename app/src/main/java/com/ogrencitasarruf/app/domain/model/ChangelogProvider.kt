@@ -10,6 +10,18 @@ data class ReleaseChangelog(
 object ChangelogProvider {
     val changelogs: List<ReleaseChangelog> = listOf(
         ReleaseChangelog(
+            versionCode = 8,
+            versionName = "2.0.0",
+            releaseDate = "15 Aralık 2026",
+            items = listOf(
+                "Defter adı, para birimi sembolü (₺, TL, €️, $), tutarları gizleme (••••) ve binlik ayırıcı seçenekleri eklendi.",
+                "Özel vurgu rengi (24 palet seçeneği), kart köşe stili (Keskin, Standart, Yumuşak) ve tam siyah AMOLED tema eklendi.",
+                "Ana ekran kart sıralaması, haftanın ilk günü (Pazartesi/Pazar) ve mini takvimde hafta numaraları özelleştirmeleri eklendi.",
+                "Varsayılan işlem türü, varsayılan kategori, ilk açılış ekranı ve varsayılan grafik dönemi ayarları getirildi.",
+                "Tüm kişiselleştirme ayarları tamamen çevrimdışı ve geriye uyumlu olarak yerel DataStore'a entegre edildi."
+            )
+        ),
+        ReleaseChangelog(
             versionCode = 7,
             versionName = "1.6.0",
             releaseDate = "15 Aralık 2026",

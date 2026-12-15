@@ -69,15 +69,23 @@ fun DashboardScreen(
     val defterColors = LocalDefterColors.current
     val spacing = LocalDefterSpacing.current
     var showAddSheet by remember { mutableStateOf(false) }
-    var sheetInitialType by remember { mutableStateOf("expense") }
+    var sheetInitialType by remember { mutableStateOf(state.preferences.defaultTransactionType.lowercase()) }
     val uriHandler = LocalUriHandler.current
+
+    val currency = state.preferences.currencySymbol
+    val hide = state.preferences.hideAmounts
+    val group = state.preferences.groupThousands
+
+    val orderList = remember(state.preferences.dashboardOrder) {
+        state.preferences.dashboardOrder.split(",").map { it.trim().lowercase() }.ifEmpty { listOf("recent", "goal", "tip", "chart") }
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
-                    sheetInitialType = "expense"
+                    sheetInitialType = state.preferences.defaultTransactionType.lowercase()
                     showAddSheet = true
                 },
                 containerColor = MaterialTheme.colorScheme.primary,
@@ -92,10 +100,10 @@ fun DashboardScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            val greeting = if (state.displayName.isNullOrBlank()) {
-                "Defterim"
+            val greeting = if (!state.displayName.isNullOrBlank()) {
+                state.displayName!!
             } else {
-                "Merhaba, ${state.displayName}"
+                state.preferences.defterName.ifBlank { "Defterim" }
             }
             DefterTabHeader(
                 title = greeting,
@@ -143,7 +151,7 @@ fun DashboardScreen(
                             Spacer(modifier = Modifier.height(4.dp))
                             val totalDue = state.dueAllowances.sumOf { it.amountMinor }
                             Text(
-                                text = "${state.dueAllowances.joinToString(", ") { it.label }} için toplam ${MoneyFormatter.formatMinor(totalDue, showDecimals = false)} eklensin mi?",
+                                text = "${state.dueAllowances.joinToString(", ") { it.label }} için toplam ${MoneyFormatter.formatMinor(totalDue, showDecimals = false, currencySymbol = currency, hideAmounts = hide, groupThousands = group)} eklensin mi?",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -166,7 +174,7 @@ fun DashboardScreen(
                     }
                 }
 
-                // 1. Kalan / Harcanabilir Bakiye + 2. Bu Ay Gelir-Gider Özeti + Hızlı Ekleme
+                // Kalan Bakiye + Gelir/Gider Özet Kartı (Her zaman üstte sabit veya ana bileşen)
                 item {
                     DefterCard {
                         Text(
@@ -176,7 +184,7 @@ fun DashboardScreen(
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = MoneyFormatter.formatMinor(state.totalBalanceMinor),
+                            text = MoneyFormatter.formatMinor(state.totalBalanceMinor, currencySymbol = currency, hideAmounts = hide, groupThousands = group),
                             style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -192,7 +200,7 @@ fun DashboardScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    text = MoneyFormatter.formatMinor(state.monthIncomeMinor, showDecimals = false),
+                                    text = MoneyFormatter.formatMinor(state.monthIncomeMinor, showDecimals = false, currencySymbol = currency, hideAmounts = hide, groupThousands = group),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = defterColors.income
                                 )
@@ -204,7 +212,7 @@ fun DashboardScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    text = MoneyFormatter.formatMinor(state.monthExpenseMinor, showDecimals = false),
+                                    text = MoneyFormatter.formatMinor(state.monthExpenseMinor, showDecimals = false, currencySymbol = currency, hideAmounts = hide, groupThousands = group),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = defterColors.expense
                                 )
@@ -245,117 +253,123 @@ fun DashboardScreen(
                     }
                 }
 
-                // 3. Aktif Hedef İlerlemesi
-                if (state.showGoal) {
-                    item {
-                        val goal = state.activeGoal
-                        if (goal == null) {
-                            DefterCard(onClick = onOpenGoals) {
-                                Text("Aktif Birikim Hedefi Yok", style = MaterialTheme.typography.titleMedium)
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    "Birikim hedefi belirleyerek ilerlemeni buradan takip edebilirsin.",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        } else {
-                            val progress = (goal.savedAmountMinor.toFloat() / goal.targetAmountMinor.coerceAtLeast(1L).toFloat())
-                                .coerceIn(0f, 1f)
-                            val pct = ((goal.savedAmountMinor * 100L) / goal.targetAmountMinor.coerceAtLeast(1L)).toInt().coerceIn(0, 100)
-                            DefterCard(onClick = onOpenGoals) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(goal.name, style = MaterialTheme.typography.titleMedium)
-                                    Text("%$pct", style = MaterialTheme.typography.labelLarge, color = defterColors.amber)
+                // Render widgets according to dashboardOrder sequence
+                orderList.distinct().forEach { key ->
+                    when (key) {
+                        "goal" -> {
+                            if (state.preferences.showDashboardGoal) {
+                                item(key = "widget_goal") {
+                                    val goal = state.activeGoal
+                                    if (goal == null) {
+                                        DefterCard(onClick = onOpenGoals) {
+                                            Text("Aktif Birikim Hedefi Yok", style = MaterialTheme.typography.titleMedium)
+                                            Spacer(modifier = Modifier.height(4.dp))
+                                            Text(
+                                                "Birikim hedefi belirleyerek ilerlemeni buradan takip edebilirsin.",
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    } else {
+                                        val progress = (goal.savedAmountMinor.toFloat() / goal.targetAmountMinor.coerceAtLeast(1L).toFloat())
+                                            .coerceIn(0f, 1f)
+                                        val pct = ((goal.savedAmountMinor * 100L) / goal.targetAmountMinor.coerceAtLeast(1L)).toInt().coerceIn(0, 100)
+                                        DefterCard(onClick = onOpenGoals) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween
+                                            ) {
+                                                Text(goal.name, style = MaterialTheme.typography.titleMedium)
+                                                Text("%$pct", style = MaterialTheme.typography.labelLarge, color = defterColors.amber)
+                                            }
+                                            Spacer(modifier = Modifier.height(8.dp))
+                                            LinearProgressIndicator(
+                                                progress = { progress },
+                                                modifier = Modifier.fillMaxWidth(),
+                                                color = defterColors.amber
+                                            )
+                                            Spacer(modifier = Modifier.height(6.dp))
+                                            Text(
+                                                text = "${MoneyFormatter.formatMinor(goal.savedAmountMinor, showDecimals = false, currencySymbol = currency, hideAmounts = hide, groupThousands = group)} / ${MoneyFormatter.formatMinor(goal.targetAmountMinor, showDecimals = false, currencySymbol = currency, hideAmounts = hide, groupThousands = group)}",
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
                                 }
-                                Spacer(modifier = Modifier.height(8.dp))
-                                LinearProgressIndicator(
-                                    progress = { progress },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    color = defterColors.amber
-                                )
-                                Spacer(modifier = Modifier.height(6.dp))
-                                Text(
-                                    text = "${MoneyFormatter.formatMinor(goal.savedAmountMinor, showDecimals = false)} / ${MoneyFormatter.formatMinor(goal.targetAmountMinor, showDecimals = false)}",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
                             }
                         }
-                    }
-                }
-
-                // Grafik Özeti Kartı
-                if (state.showChart) {
-                    item {
-                        DefterCard(onClick = onOpenAnalysis) {
-                            Text("Bu Ay Harcama Özeti", style = MaterialTheme.typography.titleMedium)
-                            Spacer(modifier = Modifier.height(10.dp))
-                            if (state.monthExpenseBreakdown.isEmpty()) {
-                                Text(
-                                    text = "Bu dönemde gösterilecek harcama yok",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            } else {
-                                ExpenseDonutContent(
-                                    breakdown = state.monthExpenseBreakdown,
-                                    donutSizeDp = 96
-                                )
+                        "chart" -> {
+                            if (state.preferences.showDashboardChart) {
+                                item(key = "widget_chart") {
+                                    DefterCard(onClick = onOpenAnalysis) {
+                                        Text("Bu Ay Harcama Özeti", style = MaterialTheme.typography.titleMedium)
+                                        Spacer(modifier = Modifier.height(10.dp))
+                                        if (state.monthExpenseBreakdown.isEmpty()) {
+                                            Text(
+                                                text = "Bu dönemde gösterilecek harcama yok",
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        } else {
+                                            ExpenseDonutContent(
+                                                breakdown = state.monthExpenseBreakdown,
+                                                donutSizeDp = 96
+                                            )
+                                        }
+                                    }
+                                }
                             }
                         }
-                    }
-                }
-
-                // Tasarruf Öneri Kartı
-                if (state.showTip) {
-                    state.topTip?.let { tip ->
-                        item {
-                            DefterCard(onClick = onOpenAnalysis) {
-                                Text(tip.title, style = MaterialTheme.typography.titleMedium)
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = tip.message,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                        "tip" -> {
+                            if (state.preferences.showDashboardTip) {
+                                state.topTip?.let { tip ->
+                                    item(key = "widget_tip") {
+                                        DefterCard(onClick = onOpenAnalysis) {
+                                            Text(tip.title, style = MaterialTheme.typography.titleMedium)
+                                            Spacer(modifier = Modifier.height(4.dp))
+                                            Text(
+                                                text = tip.message,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                }
                             }
                         }
-                    }
-                }
+                        "recent" -> {
+                            if (state.preferences.showDashboardRecent) {
+                                item(key = "widget_recent_header") {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text("Son İşlemler", style = MaterialTheme.typography.titleLarge)
+                                        TextButton(onClick = onOpenTransactions) {
+                                            Text("Tümünü Gör")
+                                        }
+                                    }
+                                }
 
-                // Son İşlemler
-                if (state.showRecent) {
-                    item {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text("Son İşlemler", style = MaterialTheme.typography.titleLarge)
-                            TextButton(onClick = onOpenTransactions) {
-                                Text("Tümünü Gör")
+                                if (state.recentTransactions.isEmpty()) {
+                                    item(key = "widget_recent_empty") {
+                                        EmptyStateCard(
+                                            title = "Henüz işlem yok",
+                                            subtitle = "Harcama veya gelir ekle düğmeleriyle ilk kaydı oluşturabilirsin."
+                                        )
+                                    }
+                                } else {
+                                    items(state.recentTransactions, key = { "widget_tx_${it.id}" }) { tx ->
+                                        TransactionRowCard(
+                                            transaction = tx,
+                                            category = state.categoryMap[tx.categoryId],
+                                            onClick = onOpenTransactions
+                                        )
+                                    }
+                                }
                             }
-                        }
-                    }
-
-                    if (state.recentTransactions.isEmpty()) {
-                        item {
-                            EmptyStateCard(
-                                title = "Henüz işlem yok",
-                                subtitle = "Harcama veya gelir ekle düğmeleriyle ilk kaydı oluşturabilirsin."
-                            )
-                        }
-                    } else {
-                        items(state.recentTransactions, key = { it.id }) { tx ->
-                            TransactionRowCard(
-                                transaction = tx,
-                                category = state.categoryMap[tx.categoryId],
-                                onClick = onOpenTransactions
-                            )
                         }
                     }
                 }
@@ -377,6 +391,8 @@ fun DashboardScreen(
             recentCategoryIds = state.recentCategoryIds,
             editingTransaction = null,
             initialType = sheetInitialType,
+            defaultTransactionType = state.preferences.defaultTransactionType.lowercase(),
+            defaultCategoryId = state.preferences.defaultCategoryId,
             onDismiss = { showAddSheet = false },
             onSave = { _, type, amountMinor, categoryId, occurredAt, note ->
                 viewModel.saveQuickTransaction(type, amountMinor, categoryId, occurredAt, note)

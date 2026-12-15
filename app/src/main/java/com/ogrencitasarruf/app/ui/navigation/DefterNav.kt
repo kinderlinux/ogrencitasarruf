@@ -68,10 +68,12 @@ private val bottomTabs = listOf(
 @Composable
 fun DefterNavHost(
     repository: DefterRepository,
-    onboardingCompleted: Boolean
+    onboardingCompleted: Boolean,
+    startDestinationPreference: String = "DASHBOARD"
 ) {
     val navController = rememberNavController()
-    val startDestination = if (onboardingCompleted) Dest.Dashboard.route else Dest.Onboarding.route
+    val defaultTab = if (startDestinationPreference == "TRANSACTIONS") Dest.Transactions.route else Dest.Dashboard.route
+    val startDestination = if (onboardingCompleted) defaultTab else Dest.Onboarding.route
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
     val showBottomBar = bottomTabs.any { tab ->

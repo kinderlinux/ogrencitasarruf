@@ -53,6 +53,14 @@ val LocalDefterChartPalette = staticCompositionLocalOf {
     ChartPaletteClassic
 }
 
+val LocalDefterCornerStyle = staticCompositionLocalOf {
+    12.dp
+}
+
+val LocalDefterCompactTopBar = staticCompositionLocalOf {
+    false
+}
+
 @Composable
 fun DefterTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -60,6 +68,10 @@ fun DefterTheme(
     fontSizeOption: FontSizeOption = FontSizeOption.NORMAL,
     cardDensity: CardDensity = CardDensity.NORMAL,
     chartPaletteOption: ChartPaletteOption = ChartPaletteOption.CLASSIC,
+    cornerStyle: String = "STANDARD",
+    amoledBlack: Boolean = false,
+    customAccentArgb: String? = null,
+    compactTopBar: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val darkTheme = when (themeMode) {
@@ -74,7 +86,22 @@ fun DefterTheme(
         AccentColor.AMBER -> if (darkTheme) AccentAmberDark else AccentAmberLight
         AccentColor.SLATE -> if (darkTheme) AccentSlateDark else AccentSlateLight
         AccentColor.TERRACOTTA -> if (darkTheme) AccentTerracottaDark else AccentTerracottaLight
+        AccentColor.CUSTOM -> {
+            try {
+                if (!customAccentArgb.isNullOrBlank()) {
+                    Color(android.graphics.Color.parseColor(customAccentArgb))
+                } else {
+                    if (darkTheme) AccentSageDark else AccentSageLight
+                }
+            } catch (_: Exception) {
+                if (darkTheme) AccentSageDark else AccentSageLight
+            }
+        }
     }
+
+    val backgroundCol = if (darkTheme && amoledBlack) Color.Black else DefterBackgroundDark
+    val surfaceCol = if (darkTheme && amoledBlack) Color.Black else DefterSurfaceDark
+    val surfaceVariantCol = if (darkTheme && amoledBlack) Color(0xFF141414) else DefterSurfaceVariantDark
 
     val colorScheme = if (darkTheme) {
         darkColorScheme(
@@ -90,17 +117,17 @@ fun DefterTheme(
             onTertiary = Color(0xFF111D25),
             tertiaryContainer = AccentSlateDark.copy(alpha = 0.20f),
             onTertiaryContainer = DefterTextPrimaryDark,
-            background = DefterBackgroundDark,
+            background = backgroundCol,
             onBackground = DefterTextPrimaryDark,
-            surface = DefterSurfaceDark,
+            surface = surfaceCol,
             onSurface = DefterTextPrimaryDark,
-            surfaceVariant = DefterSurfaceVariantDark,
+            surfaceVariant = surfaceVariantCol,
             onSurfaceVariant = DefterTextSecondaryDark,
             surfaceTint = primary,
             inverseSurface = DefterSurfaceLight,
             inverseOnSurface = DefterTextPrimaryLight,
             inversePrimary = primary,
-            outline = DefterBorderDark,
+            outline = if (amoledBlack) Color(0xFF262626) else DefterBorderDark,
             outlineVariant = DefterBorderDark.copy(alpha = 0.5f),
             error = DefterExpenseDark,
             onError = Color(0xFF280C08),
@@ -127,7 +154,7 @@ fun DefterTheme(
             surface = DefterSurfaceLight,
             onSurface = DefterTextPrimaryLight,
             surfaceVariant = DefterSurfaceVariantLight,
-            onSurfaceVariant = DefterTextSecondaryLight,
+            onSurfaceVariant = DefterTextSecondaryDark,
             surfaceTint = primary,
             inverseSurface = DefterSurfaceDark,
             inverseOnSurface = DefterTextPrimaryDark,
@@ -147,7 +174,7 @@ fun DefterTheme(
             income = DefterIncomeDark,
             expense = DefterExpenseDark,
             amber = DefterAmberDark,
-            border = DefterBorderDark
+            border = if (amoledBlack) Color(0xFF262626) else DefterBorderDark
         )
     } else {
         DefterExtendedColors(
@@ -162,6 +189,12 @@ fun DefterTheme(
         cardPadding = cardDensity.paddingDp.dp,
         listSpacing = cardDensity.spacingDp.dp
     )
+
+    val cornerRadius = when (cornerStyle) {
+        "SHARP" -> 0.dp
+        "SOFT" -> 20.dp
+        else -> 12.dp
+    }
 
     val chartPalette = when (chartPaletteOption) {
         ChartPaletteOption.CLASSIC -> ChartPaletteClassic
@@ -178,6 +211,8 @@ fun DefterTheme(
         LocalDefterColors provides extended,
         LocalDefterSpacing provides spacing,
         LocalDefterChartPalette provides chartPalette,
+        LocalDefterCornerStyle provides cornerRadius,
+        LocalDefterCompactTopBar provides compactTopBar,
         LocalDensity provides scaledDensity
     ) {
         MaterialTheme(

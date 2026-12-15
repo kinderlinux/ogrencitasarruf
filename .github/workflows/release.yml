@@ -54,7 +54,7 @@ jobs:
             --arg version "$VERSION" \
             --arg release "$REPO_URL/releases/tag/v$VERSION" \
             --arg apk "$REPO_URL/releases/download/v$VERSION/$OUT" \
-            --arg notes "Her açılışta güncelleme kontrolü, yeni sürümde 'Güncelleyin' uyarısı ve eski indirilen APK dosyalarının temizlenmesi eklendi." \
+            --arg notes "Kişiselleştirme merkezi, defter adı, para birimi, tutar gizleme, özel vurgu rengi, köşe stili, AMOLED siyah tema, widget sıralaması ve varsayılan ayarlar eklendi." \
             '{versionName: $version, releaseUrl: $release, apkUrl: $apk, notes: $notes}' > update-manifest.json
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "file=$OUT" >> "$GITHUB_OUTPUT"
@@ -74,11 +74,11 @@ jobs:
           body: |
             ## Öğrenci Tasarruf v${{ steps.apk.outputs.version }}
 
-            ### 🚀 Bu Sürümdeki Yenilikler
-            - **Her Açılışta Kontrol:** Güncelleme denetimi 24 saatlik bekleme olmadan her başlatmada çalışır.
-            - **Güncelleyin Uyarısı:** Yeni sürüm varsa rozet, net uyarı ve sürüm notlarını görüntüleme seçeneği gösterilir.
-            - **Otomatik Temizlik:** Güncelleme sonrasında indirilen eski APK dosyaları güvenli şekilde silinir.
-            - **Korunan Özellikler:** Material 3 tema, sade Defter görünümü ve çevrimdışı çalışma korundu.
+            ### 🚀 Bu Sürümdeki Yenilikler (v2.0.0)
+            - **Kişiselleştirme Merkezi:** Defter adı, para birimi sembolü (₺, TL, €️, $), tutarları gizleme (`••••`) ve binlik ayırıcı seçenekleri.
+            - **Görünüm & Tema:** 24 palet arasından özel vurgu rengi seçimi, kart köşe stilleri ve tam siyah AMOLED tema.
+            - **Ana Ekran & Akış:** Ana ekran kart sıralaması, haftanın ilk günü (Pazartesi/Pazar), hafta numaraları ve varsayılan işlem/kategori/grafik dönemi ayarları.
+            - **Çevrimdışı Uyum:** Tüm kişiselleştirme ayarları tamamen çevrimdışı ve geriye uyumlu olarak yerel DataStore'a entegre edildi.
 
             📦 **İndirilebilir APK:** `OgrenciTasarruf-v${{ steps.apk.outputs.version }}-debug.apk`
           generate_release_notes: true

@@ -9,6 +9,7 @@ import com.ogrencitasarruf.app.data.datastore.ChartPaletteOption
 import com.ogrencitasarruf.app.data.datastore.FontSizeOption
 import com.ogrencitasarruf.app.data.datastore.ThemeMode
 import com.ogrencitasarruf.app.data.datastore.UserPreferences
+import com.ogrencitasarruf.app.data.local.entity.CategoryEntity
 import com.ogrencitasarruf.app.data.local.entity.RecurringRuleEntity
 import com.ogrencitasarruf.app.data.remote.UpdateCheckState
 import com.ogrencitasarruf.app.data.remote.UpdateChecker
@@ -23,7 +24,8 @@ import kotlinx.coroutines.launch
 data class SettingsUiState(
     val preferences: UserPreferences = UserPreferences(),
     val allowanceRule: RecurringRuleEntity? = null,
-    val updateCheckState: UpdateCheckState = UpdateCheckState.Idle
+    val updateCheckState: UpdateCheckState = UpdateCheckState.Idle,
+    val categories: List<CategoryEntity> = emptyList()
 )
 
 class SettingsViewModel(private val repository: DefterRepository) : ViewModel() {
@@ -33,12 +35,14 @@ class SettingsViewModel(private val repository: DefterRepository) : ViewModel() 
     val uiState: StateFlow<SettingsUiState> = combine(
         repository.userPreferences,
         repository.observeActiveAllowanceRule(),
-        _updateCheckState
-    ) { prefs, rule, updateState ->
+        _updateCheckState,
+        repository.observeActiveCategories()
+    ) { prefs, rule, updateState, cats ->
         SettingsUiState(
             preferences = prefs,
             allowanceRule = rule,
-            updateCheckState = updateState
+            updateCheckState = updateState,
+            categories = cats
         )
     }.stateIn(
         scope = viewModelScope,
@@ -84,6 +88,22 @@ class SettingsViewModel(private val repository: DefterRepository) : ViewModel() 
             repository.setDashboardCardVisibility(recent = recent, goal = goal, tip = tip, chart = chart)
         }
     }
+
+    fun setDefterName(name: String) = viewModelScope.launch { repository.setDefterName(name) }
+    fun setCurrencySymbol(symbol: String) = viewModelScope.launch { repository.setCurrencySymbol(symbol) }
+    fun setHideAmounts(hide: Boolean) = viewModelScope.launch { repository.setHideAmounts(hide) }
+    fun setGroupThousands(group: Boolean) = viewModelScope.launch { repository.setGroupThousands(group) }
+    fun setWeekStartDay(day: String) = viewModelScope.launch { repository.setWeekStartDay(day) }
+    fun setCornerStyle(style: String) = viewModelScope.launch { repository.setCornerStyle(style) }
+    fun setAmoledBlack(amoled: Boolean) = viewModelScope.launch { repository.setAmoledBlack(amoled) }
+    fun setCustomAccentArgb(argb: String?) = viewModelScope.launch { repository.setCustomAccentArgb(argb) }
+    fun setDashboardOrder(order: String) = viewModelScope.launch { repository.setDashboardOrder(order) }
+    fun setDefaultTransactionType(type: String) = viewModelScope.launch { repository.setDefaultTransactionType(type) }
+    fun setDefaultCategoryId(id: String?) = viewModelScope.launch { repository.setDefaultCategoryId(id) }
+    fun setStartDestination(dest: String) = viewModelScope.launch { repository.setStartDestination(dest) }
+    fun setDefaultChartPeriod(period: String) = viewModelScope.launch { repository.setDefaultChartPeriod(period) }
+    fun setShowWeekNumbers(show: Boolean) = viewModelScope.launch { repository.setShowWeekNumbers(show) }
+    fun setCompactTopBar(compact: Boolean) = viewModelScope.launch { repository.setCompactTopBar(compact) }
 
     fun saveAllowance(
         enabled: Boolean,

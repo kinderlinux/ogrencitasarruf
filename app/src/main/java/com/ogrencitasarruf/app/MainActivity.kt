@@ -37,7 +37,11 @@ class MainActivity : FragmentActivity() {
                 accentColor = state.preferences.accentColor,
                 fontSizeOption = state.preferences.fontSizeOption,
                 cardDensity = state.preferences.cardDensity,
-                chartPaletteOption = state.preferences.chartPaletteOption
+                chartPaletteOption = state.preferences.chartPaletteOption,
+                cornerStyle = state.preferences.cornerStyle,
+                amoledBlack = state.preferences.amoledBlack,
+                customAccentArgb = state.preferences.customAccentArgb,
+                compactTopBar = state.preferences.compactTopBar
             ) {
                 when {
                     !state.isReady -> {
@@ -67,7 +71,8 @@ class MainActivity : FragmentActivity() {
                     else -> {
                         DefterNavHost(
                             repository = repository,
-                            onboardingCompleted = state.onboardingCompleted
+                            onboardingCompleted = state.onboardingCompleted,
+                            startDestinationPreference = state.preferences.startDestination
                         )
                     }
                 }

@@ -34,6 +34,8 @@ import androidx.compose.ui.unit.dp
 import com.ogrencitasarruf.app.domain.usecase.CategoryBreakdownItem
 import com.ogrencitasarruf.app.ui.theme.LocalDefterChartPalette
 import com.ogrencitasarruf.app.ui.theme.LocalDefterColors
+import com.ogrencitasarruf.app.ui.theme.LocalDefterCompactTopBar
+import com.ogrencitasarruf.app.ui.theme.LocalDefterCornerStyle
 import com.ogrencitasarruf.app.ui.theme.LocalDefterSpacing
 
 @Composable
@@ -43,22 +45,26 @@ fun DefterTabHeader(
     modifier: Modifier = Modifier,
     trailing: @Composable (RowScope.() -> Unit)? = null
 ) {
+    val isCompact = LocalDefterCompactTopBar.current
+    val minH = if (isCompact) 48.dp else 68.dp
+    val vPad = if (isCompact) 4.dp else 10.dp
+
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 68.dp)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .heightIn(min = minH)
+            .padding(horizontal = 16.dp, vertical = vPad),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineMedium,
+                style = if (isCompact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            if (!subtitle.isNullOrBlank()) {
+            if (!subtitle.isNullOrBlank() && !isCompact) {
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,
@@ -85,7 +91,9 @@ fun DefterCard(
 ) {
     val borderColor = LocalDefterColors.current.border
     val cardPadding = LocalDefterSpacing.current.cardPadding
-    val shape = RoundedCornerShape(12.dp)
+    val cornerRadius = LocalDefterCornerStyle.current
+    val shape = RoundedCornerShape(cornerRadius)
+
     if (onClick != null) {
         Card(
             onClick = onClick,

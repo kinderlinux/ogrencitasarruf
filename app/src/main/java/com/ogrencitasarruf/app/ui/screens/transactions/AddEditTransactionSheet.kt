@@ -56,6 +56,8 @@ fun AddEditTransactionSheet(
     recentCategoryIds: List<String>,
     editingTransaction: TransactionEntity?,
     initialType: String = "expense",
+    defaultTransactionType: String = "expense",
+    defaultCategoryId: String? = null,
     onDismiss: () -> Unit,
     onSave: (
         id: String?,
@@ -68,8 +70,8 @@ fun AddEditTransactionSheet(
     onAddCustomCategory: ((name: String, type: String, iconKey: String, colorKey: String, onCreated: (String) -> Unit) -> Unit)? = null
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var type by remember(editingTransaction, initialType) {
-        mutableStateOf(editingTransaction?.type ?: initialType)
+    var type by remember(editingTransaction, initialType, defaultTransactionType) {
+        mutableStateOf(editingTransaction?.type ?: if (initialType != "expense") initialType else defaultTransactionType)
     }
     var amountText by remember(editingTransaction) {
         mutableStateOf(
@@ -80,8 +82,8 @@ fun AddEditTransactionSheet(
             } ?: ""
         )
     }
-    var selectedCategoryId by remember(editingTransaction) {
-        mutableStateOf(editingTransaction?.categoryId ?: "")
+    var selectedCategoryId by remember(editingTransaction, defaultCategoryId) {
+        mutableStateOf(editingTransaction?.categoryId ?: defaultCategoryId ?: "")
     }
     var occurredAt by remember(editingTransaction) {
         mutableLongStateOf(editingTransaction?.occurredAt ?: DateUtils.todayMillis())

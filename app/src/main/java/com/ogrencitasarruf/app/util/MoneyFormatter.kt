@@ -7,12 +7,25 @@ import kotlin.math.abs
 object MoneyFormatter {
     private val trLocale = Locale("tr", "TR")
 
-    fun formatMinor(amountMinor: Long, showDecimals: Boolean = true, withSign: Boolean = false): String {
+    fun formatMinor(
+        amountMinor: Long,
+        showDecimals: Boolean = true,
+        withSign: Boolean = false,
+        currencySymbol: String = "₺",
+        hideAmounts: Boolean = false,
+        groupThousands: Boolean = true
+    ): String {
+        if (hideAmounts) {
+            return "•••• $currencySymbol"
+        }
         val absMinor = abs(amountMinor)
         val major = absMinor / 100
         val minor = absMinor % 100
-        val nf = NumberFormat.getIntegerInstance(trLocale)
-        val majorStr = nf.format(major)
+        val majorStr = if (groupThousands) {
+            NumberFormat.getIntegerInstance(trLocale).format(major)
+        } else {
+            major.toString()
+        }
         val numberPart = if (showDecimals || minor != 0L) {
             "$majorStr,${minor.toString().padStart(2, '0')}"
         } else {
@@ -23,7 +36,7 @@ object MoneyFormatter {
             withSign && amountMinor > 0 -> "+"
             else -> ""
         }
-        return "$prefix$numberPart ₺"
+        return "$prefix$numberPart $currencySymbol"
     }
 
     /**
@@ -33,10 +46,12 @@ object MoneyFormatter {
     fun parseToMinor(input: String, requirePositive: Boolean = true): Long? {
         val cleaned = input.trim()
             .replace("₺", "")
+            .replace("TL", "")
+            .replace("€", "")
+            .replace("$", "")
             .replace(" ", "")
         if (cleaned.isEmpty()) return null
 
-        // Normalize decimal separator: if both '.' and ',' exist, assume '.' is thousands and ',' is decimal
         val normalized = when {
             cleaned.contains(',') && cleaned.contains('.') -> {
                 cleaned.replace(".", "").replace(',', '.')

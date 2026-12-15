@@ -31,7 +31,8 @@ enum class AccentColor(val key: String, val label: String) {
     FOREST("forest", "Orman"),
     AMBER("amber", "Kehribar"),
     SLATE("slate", "Arduvaz"),
-    TERRACOTTA("terracotta", "Toprak");
+    TERRACOTTA("terracotta", "Toprak"),
+    CUSTOM("custom", "Özel");
 
     companion object {
         fun fromKey(key: String?): AccentColor = entries.firstOrNull { it.key == key } ?: SAGE
@@ -86,7 +87,23 @@ data class UserPreferences(
     val lockSecretHash: String? = null,
     val securityQuestion: String? = null,
     val securityAnswerHash: String? = null,
-    val lastUpdateCheckEpoch: Long = 0L
+    val lastUpdateCheckEpoch: Long = 0L,
+    // 2.0.0 New Personalization Settings
+    val defterName: String = "Defterim",
+    val currencySymbol: String = "₺",
+    val hideAmounts: Boolean = false,
+    val groupThousands: Boolean = true,
+    val weekStartDay: String = "MONDAY",
+    val cornerStyle: String = "STANDARD",
+    val amoledBlack: Boolean = false,
+    val customAccentArgb: String? = null,
+    val dashboardOrder: String = "recent,goal,tip,chart",
+    val defaultTransactionType: String = "EXPENSE",
+    val defaultCategoryId: String? = null,
+    val startDestination: String = "DASHBOARD",
+    val defaultChartPeriod: String = "MONTHLY",
+    val showWeekNumbers: Boolean = false,
+    val compactTopBar: Boolean = false
 )
 
 class PreferencesManager(private val context: Context) {
@@ -111,6 +128,22 @@ class PreferencesManager(private val context: Context) {
         val SECURITY_QUESTION = stringPreferencesKey("security_question")
         val SECURITY_ANSWER_HASH = stringPreferencesKey("security_answer_hash")
         val LAST_UPDATE_CHECK_EPOCH = longPreferencesKey("last_update_check_epoch")
+        // 2.0.0 Keys
+        val DEFTER_NAME = stringPreferencesKey("defter_name")
+        val CURRENCY_SYMBOL = stringPreferencesKey("currency_symbol")
+        val HIDE_AMOUNTS = booleanPreferencesKey("hide_amounts")
+        val GROUP_THOUSANDS = booleanPreferencesKey("group_thousands")
+        val WEEK_START_DAY = stringPreferencesKey("week_start_day")
+        val CORNER_STYLE = stringPreferencesKey("corner_style")
+        val AMOLED_BLACK = booleanPreferencesKey("amoled_black")
+        val CUSTOM_ACCENT_ARGB = stringPreferencesKey("custom_accent_argb")
+        val DASHBOARD_ORDER = stringPreferencesKey("dashboard_order")
+        val DEFAULT_TRANSACTION_TYPE = stringPreferencesKey("default_transaction_type")
+        val DEFAULT_CATEGORY_ID = stringPreferencesKey("default_category_id")
+        val START_DESTINATION = stringPreferencesKey("start_destination")
+        val DEFAULT_CHART_PERIOD = stringPreferencesKey("default_chart_period")
+        val SHOW_WEEK_NUMBERS = booleanPreferencesKey("show_week_numbers")
+        val COMPACT_TOP_BAR = booleanPreferencesKey("compact_top_bar")
     }
 
     val preferencesFlow: Flow<UserPreferences> = context.dataStore.data.map { prefs ->
@@ -138,7 +171,22 @@ class PreferencesManager(private val context: Context) {
             lockSecretHash = effectiveSecretHash,
             securityQuestion = prefs[Keys.SECURITY_QUESTION],
             securityAnswerHash = prefs[Keys.SECURITY_ANSWER_HASH],
-            lastUpdateCheckEpoch = prefs[Keys.LAST_UPDATE_CHECK_EPOCH] ?: 0L
+            lastUpdateCheckEpoch = prefs[Keys.LAST_UPDATE_CHECK_EPOCH] ?: 0L,
+            defterName = prefs[Keys.DEFTER_NAME]?.take(24)?.trim()?.ifBlank { "Defterim" } ?: "Defterim",
+            currencySymbol = prefs[Keys.CURRENCY_SYMBOL] ?: "₺",
+            hideAmounts = prefs[Keys.HIDE_AMOUNTS] ?: false,
+            groupThousands = prefs[Keys.GROUP_THOUSANDS] ?: true,
+            weekStartDay = prefs[Keys.WEEK_START_DAY] ?: "MONDAY",
+            cornerStyle = prefs[Keys.CORNER_STYLE] ?: "STANDARD",
+            amoledBlack = prefs[Keys.AMOLED_BLACK] ?: false,
+            customAccentArgb = prefs[Keys.CUSTOM_ACCENT_ARGB],
+            dashboardOrder = prefs[Keys.DASHBOARD_ORDER] ?: "recent,goal,tip,chart",
+            defaultTransactionType = prefs[Keys.DEFAULT_TRANSACTION_TYPE] ?: "EXPENSE",
+            defaultCategoryId = prefs[Keys.DEFAULT_CATEGORY_ID],
+            startDestination = prefs[Keys.START_DESTINATION] ?: "DASHBOARD",
+            defaultChartPeriod = prefs[Keys.DEFAULT_CHART_PERIOD] ?: "MONTHLY",
+            showWeekNumbers = prefs[Keys.SHOW_WEEK_NUMBERS] ?: false,
+            compactTopBar = prefs[Keys.COMPACT_TOP_BAR] ?: false
         )
     }
 
@@ -174,6 +222,58 @@ class PreferencesManager(private val context: Context) {
             tip?.let { prefs[Keys.SHOW_DASHBOARD_TIP] = it }
             chart?.let { prefs[Keys.SHOW_DASHBOARD_CHART] = it }
         }
+    }
+
+    suspend fun setDefterName(name: String) {
+        context.dataStore.edit { it[Keys.DEFTER_NAME] = name.take(24).trim() }
+    }
+    suspend fun setCurrencySymbol(symbol: String) {
+        context.dataStore.edit { it[Keys.CURRENCY_SYMBOL] = symbol }
+    }
+    suspend fun setHideAmounts(hide: Boolean) {
+        context.dataStore.edit { it[Keys.HIDE_AMOUNTS] = hide }
+    }
+    suspend fun setGroupThousands(group: Boolean) {
+        context.dataStore.edit { it[Keys.GROUP_THOUSANDS] = group }
+    }
+    suspend fun setWeekStartDay(day: String) {
+        context.dataStore.edit { it[Keys.WEEK_START_DAY] = day }
+    }
+    suspend fun setCornerStyle(style: String) {
+        context.dataStore.edit { it[Keys.CORNER_STYLE] = style }
+    }
+    suspend fun setAmoledBlack(amoled: Boolean) {
+        context.dataStore.edit { it[Keys.AMOLED_BLACK] = amoled }
+    }
+    suspend fun setCustomAccentArgb(argb: String?) {
+        context.dataStore.edit {
+            if (argb == null) it.remove(Keys.CUSTOM_ACCENT_ARGB)
+            else it[Keys.CUSTOM_ACCENT_ARGB] = argb
+        }
+    }
+    suspend fun setDashboardOrder(order: String) {
+        context.dataStore.edit { it[Keys.DASHBOARD_ORDER] = order }
+    }
+    suspend fun setDefaultTransactionType(type: String) {
+        context.dataStore.edit { it[Keys.DEFAULT_TRANSACTION_TYPE] = type }
+    }
+    suspend fun setDefaultCategoryId(id: String?) {
+        context.dataStore.edit {
+            if (id == null) it.remove(Keys.DEFAULT_CATEGORY_ID)
+            else it[Keys.DEFAULT_CATEGORY_ID] = id
+        }
+    }
+    suspend fun setStartDestination(dest: String) {
+        context.dataStore.edit { it[Keys.START_DESTINATION] = dest }
+    }
+    suspend fun setDefaultChartPeriod(period: String) {
+        context.dataStore.edit { it[Keys.DEFAULT_CHART_PERIOD] = period }
+    }
+    suspend fun setShowWeekNumbers(show: Boolean) {
+        context.dataStore.edit { it[Keys.SHOW_WEEK_NUMBERS] = show }
+    }
+    suspend fun setCompactTopBar(compact: Boolean) {
+        context.dataStore.edit { it[Keys.COMPACT_TOP_BAR] = compact }
     }
 
     suspend fun setAppLock(

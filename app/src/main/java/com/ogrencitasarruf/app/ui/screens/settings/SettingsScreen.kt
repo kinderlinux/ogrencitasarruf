@@ -192,6 +192,247 @@ fun SettingsScreen(
                 }
             }
 
+            // Kişiselleştirme Bölümü (2.0.0)
+            item {
+                DefterCard {
+                    Text("Kişiselleştirme", style = MaterialTheme.typography.titleMedium)
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    var defterNameInput by remember(state.preferences.defterName) { mutableStateOf(state.preferences.defterName) }
+                    OutlinedTextField(
+                        value = defterNameInput,
+                        onValueChange = { if (it.length <= 24) defterNameInput = it },
+                        label = { Text("Defter Adı") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Button(
+                        onClick = { viewModel.setDefterName(defterNameInput.ifBlank { "Defterim" }) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Defter Adını Kaydet")
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Text("Para Birimi", style = MaterialTheme.typography.labelLarge)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("₺", "TL", "€", "$").forEach { sym ->
+                            FilterChip(
+                                selected = state.preferences.currencySymbol == sym,
+                                onClick = { viewModel.setCurrencySymbol(sym) },
+                                label = { Text(sym) }
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+                    PreferenceToggleRow(
+                        label = "Tutarları Gizle (••••)",
+                        checked = state.preferences.hideAmounts,
+                        onCheckedChange = viewModel::setHideAmounts
+                    )
+                    PreferenceToggleRow(
+                        label = "Binlik Ayırıcı Kullan (1.250)",
+                        checked = state.preferences.groupThousands,
+                        onCheckedChange = viewModel::setGroupThousands
+                    )
+
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Text("Haftanın İlk Günü", style = MaterialTheme.typography.labelLarge)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("MONDAY" to "Pazartesi", "SUNDAY" to "Pazar").forEach { (key, label) ->
+                            FilterChip(
+                                selected = state.preferences.weekStartDay == key,
+                                onClick = { viewModel.setWeekStartDay(key) },
+                                label = { Text(label) }
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Text("Kart Köşe Stili", style = MaterialTheme.typography.labelLarge)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("SHARP" to "Keskin", "STANDARD" to "Standart", "SOFT" to "Yumuşak").forEach { (key, label) ->
+                            FilterChip(
+                                selected = state.preferences.cornerStyle == key,
+                                onClick = { viewModel.setCornerStyle(key) },
+                                label = { Text(label) }
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+                    val isDarkTheme = state.preferences.themeMode == ThemeMode.DARK || (state.preferences.themeMode == ThemeMode.SYSTEM && androidx.compose.foundation.isSystemInDarkTheme())
+                    PreferenceToggleRow(
+                        label = "Tam Siyah Tema (AMOLED)",
+                        checked = state.preferences.amoledBlack && isDarkTheme,
+                        onCheckedChange = { viewModel.setAmoledBlack(it) }
+                    )
+                    if (!isDarkTheme) {
+                        Text(
+                            text = "AMOLED siyah tema sadece Koyu (Dark) mod aktifken kullanılabilir.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Text("Özel Vurgu Rengi", style = MaterialTheme.typography.labelLarge)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    var showCustomColorPicker by remember { mutableStateOf(false) }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = state.preferences.accentColor == AccentColor.CUSTOM,
+                            onClick = { showCustomColorPicker = !showCustomColorPicker },
+                            label = { Text("Özel Renk Seç (24 Palet)") }
+                        )
+                    }
+                    if (showCustomColorPicker) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            CategoryVisuals.paletteColors.forEach { namedColor ->
+                                val argbHex = String.format("#%08X", namedColor.lightColor.hashCode())
+                                Box(
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .clip(CircleShape)
+                                        .background(namedColor.lightColor)
+                                        .clickable {
+                                            viewModel.setAccentColor(AccentColor.CUSTOM)
+                                            viewModel.setCustomAccentArgb(argbHex)
+                                            showCustomColorPicker = false
+                                        },
+                                    contentAlignment = Alignment.Center
+                                ) {}
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Text("Ana Ekran Kart Sıralaması", style = MaterialTheme.typography.labelLarge)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    val currentOrder = remember(state.preferences.dashboardOrder) {
+                        state.preferences.dashboardOrder.split(",").map { it.trim().lowercase() }.ifEmpty { listOf("recent", "goal", "tip", "chart") }.toMutableList()
+                    }
+                    val labelsMap = mapOf("recent" to "Son İşlemler", "goal" to "Hedef", "tip" to "Öneri", "chart" to "Grafik")
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        currentOrder.forEachIndexed { index, itemKey ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(labelsMap[itemKey] ?: itemKey, style = MaterialTheme.typography.bodyMedium)
+                                Row {
+                                    OutlinedButton(
+                                        onClick = {
+                                            if (index > 0) {
+                                                val tmp = currentOrder[index]
+                                                currentOrder[index] = currentOrder[index - 1]
+                                                currentOrder[index - 1] = tmp
+                                                viewModel.setDashboardOrder(currentOrder.joinToString(","))
+                                            }
+                                        },
+                                        enabled = index > 0,
+                                        modifier = Modifier.height(32.dp)
+                                    ) { Text("▲") }
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    OutlinedButton(
+                                        onClick = {
+                                            if (index < currentOrder.size - 1) {
+                                                val tmp = currentOrder[index]
+                                                currentOrder[index] = currentOrder[index + 1]
+                                                currentOrder[index + 1] = tmp
+                                                viewModel.setDashboardOrder(currentOrder.joinToString(","))
+                                            }
+                                        },
+                                        enabled = index < currentOrder.size - 1,
+                                        modifier = Modifier.height(32.dp)
+                                    ) { Text("▼") }
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Text("Varsayılan İşlem Türü", style = MaterialTheme.typography.labelLarge)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("EXPENSE" to "Gider", "INCOME" to "Gelir").forEach { (key, label) ->
+                            FilterChip(
+                                selected = state.preferences.defaultTransactionType == key,
+                                onClick = { viewModel.setDefaultTransactionType(key) },
+                                label = { Text(label) }
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Text("Varsayılan Kategori", style = MaterialTheme.typography.labelLarge)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    val activeCats = state.categories.filter { it.type.uppercase() == state.preferences.defaultTransactionType.uppercase() }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(
+                            selected = state.preferences.defaultCategoryId == null,
+                            onClick = { viewModel.setDefaultCategoryId(null) },
+                            label = { Text("Yok") }
+                        )
+                        activeCats.forEach { cat ->
+                            FilterChip(
+                                selected = state.preferences.defaultCategoryId == cat.id,
+                                onClick = { viewModel.setDefaultCategoryId(cat.id) },
+                                label = { Text(cat.name) }
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Text("İlk Açılış Ekranı", style = MaterialTheme.typography.labelLarge)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("DASHBOARD" to "Ana Sayfa", "TRANSACTIONS" to "İşlemler").forEach { (key, label) ->
+                            FilterChip(
+                                selected = state.preferences.startDestination == key,
+                                onClick = { viewModel.setStartDestination(key) },
+                                label = { Text(label) }
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Text("Varsayılan Grafik Dönemi", style = MaterialTheme.typography.labelLarge)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("WEEKLY" to "Haftalık", "MONTHLY" to "Aylık", "YEARLY" to "Yıllık").forEach { (key, label) ->
+                            FilterChip(
+                                selected = state.preferences.defaultChartPeriod == key,
+                                onClick = { viewModel.setDefaultChartPeriod(key) },
+                                label = { Text(label) }
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+                    PreferenceToggleRow(
+                        label = "Mini Takvimde Hafta Numaralarını Göster",
+                        checked = state.preferences.showWeekNumbers,
+                        onCheckedChange = viewModel::setShowWeekNumbers
+                    )
+                    PreferenceToggleRow(
+                        label = "Sıkıştırılmış Üst Bar",
+                        checked = state.preferences.compactTopBar,
+                        onCheckedChange = viewModel::setCompactTopBar
+                    )
+                }
+            }
+
             item {
                 DefterCard {
                     Text("Ana Sayfa Kartları", style = MaterialTheme.typography.titleMedium)

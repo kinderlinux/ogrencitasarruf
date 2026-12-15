@@ -41,7 +41,8 @@ data class DashboardUiState(
     val showGoal: Boolean = true,
     val showTip: Boolean = true,
     val showChart: Boolean = true,
-    val updateCheckState: UpdateCheckState = UpdateCheckState.Idle
+    val updateCheckState: UpdateCheckState = UpdateCheckState.Idle,
+    val preferences: com.ogrencitasarruf.app.data.datastore.UserPreferences = com.ogrencitasarruf.app.data.datastore.UserPreferences()
 )
 
 class DashboardViewModel(private val repository: DefterRepository) : ViewModel() {
@@ -103,7 +104,8 @@ class DashboardViewModel(private val repository: DefterRepository) : ViewModel()
             showGoal = prefs.showDashboardGoal,
             showTip = prefs.showDashboardTip,
             showChart = prefs.showDashboardChart,
-            updateCheckState = updateState
+            updateCheckState = updateState,
+            preferences = prefs
         )
     }.stateIn(
         scope = viewModelScope,
