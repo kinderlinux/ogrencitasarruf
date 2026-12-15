@@ -3,26 +3,17 @@ package com.ogrencitasarruf.app.data.remote
 import ogrencitasarruf.kinderlinux.com.github.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.net.HttpURLConnection
 import java.net.URL
 
 @Serializable
-data class GitHubAssetDto(
-    @SerialName("name") val name: String = "",
-    @SerialName("browser_download_url") val browserDownloadUrl: String = ""
-)
-
-@Serializable
-data class GitHubReleaseDto(
-    @SerialName("tag_name") val tagName: String = "",
-    @SerialName("name") val name: String = "",
-    @SerialName("body") val body: String? = null,
-    @SerialName("html_url") val htmlUrl: String = "",
-    @SerialName("published_at") val publishedAt: String? = null,
-    @SerialName("assets") val assets: List<GitHubAssetDto> = emptyList()
+data class UpdateManifestDto(
+    val versionName: String = "",
+    val releaseUrl: String = "",
+    val apkUrl: String = "",
+    val notes: String = ""
 )
 
 sealed interface UpdateCheckState {
@@ -41,45 +32,53 @@ sealed interface UpdateCheckState {
 
 object UpdateChecker {
     const val REPO_URL = "https://github.com/kinderlinux/ogrencitasarruf"
-    private const val API_URL = "https://api.github.com/repos/kinderlinux/ogrencitasarruf/releases/latest"
+    private const val MANIFEST_URL = "$REPO_URL/releases/latest/download/update-manifest.json"
 
     suspend fun checkForUpdates(): UpdateCheckState = withContext(Dispatchers.IO) {
         try {
-            val url = URL(API_URL)
-            val connection = (url.openConnection() as HttpURLConnection).apply {
+            val connection = (URL(MANIFEST_URL).openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
                 connectTimeout = 8000
                 readTimeout = 8000
                 setRequestProperty("User-Agent", "OgrenciTasarrufApp")
-                setRequestProperty("Accept", "application/vnd.github+json")
+                instanceFollowRedirects = true
             }
 
             val statusCode = connection.responseCode
             if (statusCode == 200) {
                 val jsonString = connection.inputStream.bufferedReader().use { it.readText() }
-                val json = Json { ignoreUnknownKeys = true }
-                val dto = json.decodeFromString<GitHubReleaseDto>(jsonString)
+                val manifest = Json { ignoreUnknownKeys = true }
+                    .decodeFromString<UpdateManifestDto>(jsonString)
 
-                val latestVersion = dto.tagName.removePrefix("v").trim()
+                val latestVersion = manifest.versionName.removePrefix("v").trim()
                 val currentVersion = BuildConfig.VERSION_NAME
 
-                val apkAsset = dto.assets.firstOrNull { it.name.endsWith(".apk", ignoreCase = true) }
-                val apkUrl = apkAsset?.browserDownloadUrl?.takeIf { it.startsWith("https://github.com/kinderlinux/ogrencitasarruf/") }
-                    ?: "$REPO_URL/releases/download/v$latestVersion/OgrenciTasarruf-v$latestVersion-debug.apk"
+                if (latestVersion.isBlank()) {
+                    return@withContext UpdateCheckState.Error("Güncelleme bilgisi okunamadı.")
+                }
 
                 if (isNewerVersion(latestVersion, currentVersion)) {
+                    val safeApkUrl = manifest.apkUrl
+                        .takeIf { it.startsWith("$REPO_URL/releases/download/") }
+                        ?: "$REPO_URL/releases/download/v$latestVersion/OgrenciTasarruf-v$latestVersion-debug.apk"
+
                     UpdateCheckState.UpdateAvailable(
                         latestVersion = latestVersion,
-                        releaseName = dto.name.ifBlank { "v$latestVersion" },
-                        releaseNotes = dto.body?.trim()?.takeIf { it.isNotEmpty() } ?: "Yeni sürüm yayınlandı.",
-                        releaseUrl = dto.htmlUrl.ifBlank { "$REPO_URL/releases/latest" },
-                        apkDownloadUrl = apkUrl
+                        releaseName = "v$latestVersion",
+                        releaseNotes = manifest.notes.trim().ifBlank { "Yeni sürüm yayınlandı." },
+                        releaseUrl = manifest.releaseUrl.ifBlank { "$REPO_URL/releases/latest" },
+                        apkDownloadUrl = safeApkUrl
                     )
                 } else {
                     UpdateCheckState.UpToDate(currentVersion = currentVersion)
                 }
             } else {
-                UpdateCheckState.Error("GitHub erişiminde sorun oluştu ($statusCode).")
+                val message = if (statusCode == 403) {
+                    "GitHub şu an yoğun (403). Lütfen biraz sonra tekrar deneyin."
+                } else {
+                    "GitHub erişiminde sorun oluştu ($statusCode)."
+                }
+                UpdateCheckState.Error(message)
             }
         } catch (e: Exception) {
             UpdateCheckState.Error("Bağlantı yok veya GitHub'a erişilemedi.")
