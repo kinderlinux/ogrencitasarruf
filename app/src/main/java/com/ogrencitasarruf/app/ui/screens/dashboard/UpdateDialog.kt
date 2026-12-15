@@ -17,8 +17,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudDownload
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.OpenInBrowser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -54,6 +57,7 @@ fun UpdateDialog(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val context = LocalContext.current
     var isDownloading by remember { mutableStateOf(false) }
+    var showNotes by remember { mutableStateOf(false) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -63,7 +67,8 @@ fun UpdateDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp)
-                .padding(bottom = 32.dp),
+                .padding(bottom = 32.dp)
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Row(
@@ -84,17 +89,41 @@ fun UpdateDialog(
             when (updateState) {
                 is UpdateCheckState.UpdateAvailable -> {
                     Text(
-                        text = "Yeni Sürüm: v${updateState.latestVersion} (Şu anki: v${BuildConfig.VERSION_NAME})",
-                        style = MaterialTheme.typography.titleMedium,
+                        text = "Yeni sürüm var (v${updateState.latestVersion}). Güncelleyin.",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.primary
                     )
-                    Text(
-                        text = updateState.releaseNotes,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = { showNotes = !showNotes },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Outlined.Info, contentDescription = null)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(if (showNotes) "Sürüm Notlarını Gizle" else "Sürüm Notlarını Gör")
+                    }
+
+                    if (showNotes) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = "Neler Yeni:",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = updateState.releaseNotes,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(4.dp))
 
                     Button(
                         onClick = {
@@ -114,7 +143,7 @@ fun UpdateDialog(
                             .fillMaxWidth()
                             .height(48.dp)
                     ) {
-                        Text(if (isDownloading) "İndiriliyor..." else "İndir ve Güncelle")
+                        Text(if (isDownloading) "İndiriliyor..." else "Güncelle (İndir ve Kur)")
                     }
 
                     OutlinedButton(
@@ -194,6 +223,8 @@ private fun downloadAndInstallApk(context: Context, downloadUrl: String, version
                         try {
                             ctx.unregisterReceiver(this)
                         } catch (_: Exception) {}
+                        // Kurulum işlemi tamamlandıktan sonra temizlik bir sonraki açılışta yapılır.
+                        // Paket yükleyici dosyayı okurken silmemek için burada silme yapılmaz.
                         onFinished()
                     }
                 }

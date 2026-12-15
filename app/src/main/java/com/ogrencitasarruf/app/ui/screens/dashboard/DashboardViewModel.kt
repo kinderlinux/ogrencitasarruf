@@ -113,28 +113,30 @@ class DashboardViewModel(private val repository: DefterRepository) : ViewModel()
 
     init {
         refreshDueAllowances()
+        cleanupOldApks()
         checkUpdateBackgroundIfNeeded()
+    }
+
+    private fun cleanupOldApks() {
+        viewModelScope.launch {
+            repository.cleanupOldApks()
+        }
     }
 
     private fun checkUpdateBackgroundIfNeeded() {
         viewModelScope.launch {
-            val prefs = repository.userPreferences.first()
-            val now = System.currentTimeMillis()
-            val twentyFourHours = 24 * 60 * 60 * 1000L
-            if (now - prefs.lastUpdateCheckEpoch > twentyFourHours) {
-                repository.setLastUpdateCheckEpoch(now)
+            try {
                 val result = UpdateChecker.checkForUpdates()
                 if (result is UpdateCheckState.UpdateAvailable) {
                     _updateCheckState.value = result
                 }
-            }
+            } catch (_: Exception) {}
         }
     }
 
     fun checkUpdateManual() {
         viewModelScope.launch {
             _updateCheckState.value = UpdateCheckState.Checking
-            repository.setLastUpdateCheckEpoch(System.currentTimeMillis())
             val result = UpdateChecker.checkForUpdates()
             _updateCheckState.value = result
         }

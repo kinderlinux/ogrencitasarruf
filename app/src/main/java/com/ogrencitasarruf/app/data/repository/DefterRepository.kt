@@ -74,6 +74,7 @@ class DefterRepository(
     suspend fun clearAppLock() = prefs.clearAppLock()
     suspend fun setLastSeenVersionCode(code: Int) = prefs.setLastSeenVersionCode(code)
     suspend fun setLastUpdateCheckEpoch(epoch: Long) = prefs.setLastUpdateCheckEpoch(epoch)
+    fun cleanupOldApks() = prefs.cleanupOldApks()
     fun verifySecret(input: String, storedHash: String?): Boolean = prefs.verifySecret(input, storedHash)
     fun verifyAnswer(input: String, storedHash: String?): Boolean = prefs.verifyAnswer(input, storedHash)
     fun verifyPin(pin: String, storedHash: String?): Boolean = prefs.verifyPin(pin, storedHash)

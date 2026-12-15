@@ -10,6 +10,17 @@ data class ReleaseChangelog(
 object ChangelogProvider {
     val changelogs: List<ReleaseChangelog> = listOf(
         ReleaseChangelog(
+            versionCode = 7,
+            versionName = "1.6.0",
+            releaseDate = "15 Aralık 2026",
+            items = listOf(
+                "Güncelleme kontrolü artık her açılışta yapılıyor; 24 saatlik bekleme kaldırıldı.",
+                "Yeni sürüm varsa 'Güncelleyin' uyarısı ve sürüm notlarını görüntüleme seçeneği eklendi.",
+                "Güncelleme sonrasında indirilen eski APK dosyaları otomatik olarak temizleniyor.",
+                "Sade 'Defter' görünümü, Material 3 teması ve çevrimdışı çalışma korundu."
+            )
+        ),
+        ReleaseChangelog(
             versionCode = 6,
             versionName = "1.5.0",
             releaseDate = "14 Mart 2026",

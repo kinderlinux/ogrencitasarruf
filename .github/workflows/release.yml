@@ -54,7 +54,7 @@ jobs:
             --arg version "$VERSION" \
             --arg release "$REPO_URL/releases/tag/v$VERSION" \
             --arg apk "$REPO_URL/releases/download/v$VERSION/$OUT" \
-            --arg notes "Material 3 uyumlu tema ve renk rolleri tamamlandı; güncelleme kontrolü GitHub API limitinden bağımsız hale getirildi." \
+            --arg notes "Her açılışta güncelleme kontrolü, yeni sürümde 'Güncelleyin' uyarısı ve eski indirilen APK dosyalarının temizlenmesi eklendi." \
             '{versionName: $version, releaseUrl: $release, apkUrl: $apk, notes: $notes}' > update-manifest.json
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "file=$OUT" >> "$GITHUB_OUTPUT"
@@ -75,9 +75,10 @@ jobs:
             ## Öğrenci Tasarruf v${{ steps.apk.outputs.version }}
 
             ### 🚀 Bu Sürümdeki Yenilikler
-            - **Material 3 Uyumlu Tasarım:** Renk rolleri, tipografi ve shape sistemi eksiksiz tamamlandı.
-            - **Gelişmiş Bileşenler:** Formlar, diyaloglar, switchler ve kartlar Material 3 standartlarına uyarlandı.
-            - **Performans ve Erişilebilirlik:** Odak göstergeleri, state layers ve dokunma geri bildirimleri iyileştirildi.
+            - **Her Açılışta Kontrol:** Güncelleme denetimi 24 saatlik bekleme olmadan her başlatmada çalışır.
+            - **Güncelleyin Uyarısı:** Yeni sürüm varsa rozet, net uyarı ve sürüm notlarını görüntüleme seçeneği gösterilir.
+            - **Otomatik Temizlik:** Güncelleme sonrasında indirilen eski APK dosyaları güvenli şekilde silinir.
+            - **Korunan Özellikler:** Material 3 tema, sade Defter görünümü ve çevrimdışı çalışma korundu.
 
             📦 **İndirilebilir APK:** `OgrenciTasarruf-v${{ steps.apk.outputs.version }}-debug.apk`
           generate_release_notes: true

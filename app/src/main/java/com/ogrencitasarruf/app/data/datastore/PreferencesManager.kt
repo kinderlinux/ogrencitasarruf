@@ -236,6 +236,24 @@ class PreferencesManager(private val context: Context) {
         context.dataStore.edit { it[Keys.LAST_UPDATE_CHECK_EPOCH] = epoch }
     }
 
+    fun cleanupOldApks() {
+        try {
+            val dirs = listOfNotNull(
+                context.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS),
+                context.cacheDir
+            )
+            for (dir in dirs) {
+                if (dir.exists() && dir.isDirectory) {
+                    dir.listFiles()?.forEach { file ->
+                        if (file.name.startsWith("OgrenciTasarruf-v") && file.name.endsWith(".apk", ignoreCase = true)) {
+                            try { file.delete() } catch (_: Exception) {}
+                        }
+                    }
+                }
+            }
+        } catch (_: Exception) {}
+    }
+
     fun verifySecret(inputSecret: String, storedHash: String?): Boolean {
         if (storedHash.isNullOrBlank()) return false
         return hashSecret(inputSecret) == storedHash
