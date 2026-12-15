@@ -128,6 +128,7 @@ class OnboardingViewModel(private val repository: DefterRepository) : ViewModel(
             } else {
                 repository.clearAppLock()
             }
+            repository.setLastSeenVersionCode(ogrencitasarruf.kinderlinux.com.github.BuildConfig.VERSION_CODE)
             _uiState.update { it.copy(isSaving = false) }
             onDone()
         }

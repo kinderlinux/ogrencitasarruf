@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -77,7 +78,8 @@ data class UserPreferences(
     val appLockEnabled: Boolean = false,
     val biometricEnabled: Boolean = false,
     val pinHash: String? = null,
-    val seedLoaded: Boolean = false
+    val seedLoaded: Boolean = false,
+    val lastSeenVersionCode: Int = 0
 )
 
 class PreferencesManager(private val context: Context) {
@@ -96,6 +98,7 @@ class PreferencesManager(private val context: Context) {
         val BIOMETRIC_ENABLED = booleanPreferencesKey("biometric_enabled")
         val PIN_HASH = stringPreferencesKey("pin_hash")
         val SEED_LOADED = booleanPreferencesKey("seed_loaded")
+        val LAST_SEEN_VERSION_CODE = intPreferencesKey("last_seen_version_code")
     }
 
     val preferencesFlow: Flow<UserPreferences> = context.dataStore.data.map { prefs ->
@@ -112,7 +115,8 @@ class PreferencesManager(private val context: Context) {
             appLockEnabled = prefs[Keys.APP_LOCK_ENABLED] ?: false,
             biometricEnabled = prefs[Keys.BIOMETRIC_ENABLED] ?: false,
             pinHash = prefs[Keys.PIN_HASH],
-            seedLoaded = prefs[Keys.SEED_LOADED] ?: false
+            seedLoaded = prefs[Keys.SEED_LOADED] ?: false,
+            lastSeenVersionCode = prefs[Keys.LAST_SEEN_VERSION_CODE] ?: 0
         )
     }
 
@@ -172,6 +176,10 @@ class PreferencesManager(private val context: Context) {
 
     suspend fun markSeedLoaded() {
         context.dataStore.edit { it[Keys.SEED_LOADED] = true }
+    }
+
+    suspend fun setLastSeenVersionCode(code: Int) {
+        context.dataStore.edit { it[Keys.LAST_SEEN_VERSION_CODE] = code }
     }
 
     fun verifyPin(inputPin: String, storedHash: String?): Boolean {

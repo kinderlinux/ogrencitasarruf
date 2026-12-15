@@ -66,6 +66,7 @@ class DefterRepository(
     suspend fun setAppLock(enabled: Boolean, pin: String?, biometricEnabled: Boolean) =
         prefs.setAppLock(enabled, pin, biometricEnabled)
     suspend fun clearAppLock() = prefs.clearAppLock()
+    suspend fun setLastSeenVersionCode(code: Int) = prefs.setLastSeenVersionCode(code)
     fun verifyPin(pin: String, storedHash: String?): Boolean = prefs.verifyPin(pin, storedHash)
 
     // Categories

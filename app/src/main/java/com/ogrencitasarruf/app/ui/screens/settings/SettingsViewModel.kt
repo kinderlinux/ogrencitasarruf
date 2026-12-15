@@ -10,7 +10,10 @@ import com.ogrencitasarruf.app.data.datastore.FontSizeOption
 import com.ogrencitasarruf.app.data.datastore.ThemeMode
 import com.ogrencitasarruf.app.data.datastore.UserPreferences
 import com.ogrencitasarruf.app.data.local.entity.RecurringRuleEntity
+import com.ogrencitasarruf.app.data.remote.UpdateCheckState
+import com.ogrencitasarruf.app.data.remote.UpdateChecker
 import com.ogrencitasarruf.app.data.repository.DefterRepository
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -19,21 +22,37 @@ import kotlinx.coroutines.launch
 
 data class SettingsUiState(
     val preferences: UserPreferences = UserPreferences(),
-    val allowanceRule: RecurringRuleEntity? = null
+    val allowanceRule: RecurringRuleEntity? = null,
+    val updateCheckState: UpdateCheckState = UpdateCheckState.Idle
 )
 
 class SettingsViewModel(private val repository: DefterRepository) : ViewModel() {
 
+    private val _updateCheckState = MutableStateFlow<UpdateCheckState>(UpdateCheckState.Idle)
+
     val uiState: StateFlow<SettingsUiState> = combine(
         repository.userPreferences,
-        repository.observeActiveAllowanceRule()
-    ) { prefs, rule ->
-        SettingsUiState(preferences = prefs, allowanceRule = rule)
+        repository.observeActiveAllowanceRule(),
+        _updateCheckState
+    ) { prefs, rule, updateState ->
+        SettingsUiState(
+            preferences = prefs,
+            allowanceRule = rule,
+            updateCheckState = updateState
+        )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = SettingsUiState()
     )
+
+    fun checkForUpdates() {
+        viewModelScope.launch {
+            _updateCheckState.value = UpdateCheckState.Checking
+            val result = UpdateChecker.checkForUpdates()
+            _updateCheckState.value = result
+        }
+    }
 
     fun setThemeMode(mode: ThemeMode) {
         viewModelScope.launch { repository.setThemeMode(mode) }

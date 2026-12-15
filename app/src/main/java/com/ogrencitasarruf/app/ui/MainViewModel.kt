@@ -9,16 +9,17 @@ import com.ogrencitasarruf.app.data.repository.DefterRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import ogrencitasarruf.kinderlinux.com.github.BuildConfig
 
 data class AppRootState(
     val isReady: Boolean = false,
     val onboardingCompleted: Boolean = false,
     val preferences: UserPreferences = UserPreferences(),
-    val isUnlocked: Boolean = true
+    val isUnlocked: Boolean = true,
+    val showChangelog: Boolean = false
 )
 
 class MainViewModel(private val repository: DefterRepository) : ViewModel() {
@@ -34,11 +35,15 @@ class MainViewModel(private val repository: DefterRepository) : ViewModel() {
     ) { seeded, profile: ProfileEntity?, prefs: UserPreferences, unlockedOverride: Boolean? ->
         val needsLock = prefs.appLockEnabled && !prefs.pinHash.isNullOrBlank()
         val isUnlocked = unlockedOverride ?: !needsLock
+        val onboardingCompleted = profile?.onboardingCompleted == true
+        val showChangelog = onboardingCompleted && isUnlocked && (BuildConfig.VERSION_CODE > prefs.lastSeenVersionCode)
+
         AppRootState(
             isReady = seeded,
-            onboardingCompleted = profile?.onboardingCompleted == true,
+            onboardingCompleted = onboardingCompleted,
             preferences = prefs,
-            isUnlocked = isUnlocked
+            isUnlocked = isUnlocked,
+            showChangelog = showChangelog
         )
     }.stateIn(
         scope = viewModelScope,
@@ -50,6 +55,12 @@ class MainViewModel(private val repository: DefterRepository) : ViewModel() {
         viewModelScope.launch {
             repository.ensureSeeded()
             _seeded.value = true
+        }
+    }
+
+    fun dismissChangelog() {
+        viewModelScope.launch {
+            repository.setLastSeenVersionCode(BuildConfig.VERSION_CODE)
         }
     }
 

@@ -29,6 +29,7 @@ import com.ogrencitasarruf.app.ui.screens.analysis.AnalysisScreen
 import com.ogrencitasarruf.app.ui.screens.analysis.AnalysisViewModel
 import com.ogrencitasarruf.app.ui.screens.categories.CategoriesScreen
 import com.ogrencitasarruf.app.ui.screens.categories.CategoriesViewModel
+import com.ogrencitasarruf.app.ui.screens.changelog.ChangelogScreen
 import com.ogrencitasarruf.app.ui.screens.dashboard.DashboardScreen
 import com.ogrencitasarruf.app.ui.screens.dashboard.DashboardViewModel
 import com.ogrencitasarruf.app.ui.screens.goals.GoalsScreen
@@ -53,6 +54,7 @@ sealed class Dest(val route: String, val label: String, val icon: ImageVector? =
     data object Settings : Dest("settings", "Ayarlar")
     data object About : Dest("about", "Hakkında")
     data object Categories : Dest("categories", "Kategoriler")
+    data object Changelog : Dest("changelog", "Sürüm Notları")
 }
 
 private val bottomTabs = listOf(
@@ -154,16 +156,26 @@ fun DefterNavHost(
                     viewModel = vm,
                     onOpenCategories = { navController.navigate(Dest.Categories.route) },
                     onOpenAbout = { navController.navigate(Dest.About.route) },
+                    onOpenChangelog = { navController.navigate(Dest.Changelog.route) },
                     onBack = { navController.popBackStack() }
                 )
             }
             composable(Dest.About.route) {
-                AboutScreen(onBack = { navController.popBackStack() })
+                AboutScreen(
+                    onOpenChangelog = { navController.navigate(Dest.Changelog.route) },
+                    onBack = { navController.popBackStack() }
+                )
             }
             composable(Dest.Categories.route) {
                 val vm: CategoriesViewModel = viewModel(factory = CategoriesViewModel.Factory(repository))
                 CategoriesScreen(
                     viewModel = vm,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            composable(Dest.Changelog.route) {
+                ChangelogScreen(
+                    isManualView = true,
                     onBack = { navController.popBackStack() }
                 )
             }

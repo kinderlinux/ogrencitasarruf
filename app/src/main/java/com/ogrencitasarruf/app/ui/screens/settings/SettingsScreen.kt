@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -23,9 +24,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.CloudDownload
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -38,7 +42,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,6 +51,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -57,10 +62,13 @@ import com.ogrencitasarruf.app.data.datastore.CardDensity
 import com.ogrencitasarruf.app.data.datastore.ChartPaletteOption
 import com.ogrencitasarruf.app.data.datastore.FontSizeOption
 import com.ogrencitasarruf.app.data.datastore.ThemeMode
+import com.ogrencitasarruf.app.data.remote.UpdateCheckState
 import com.ogrencitasarruf.app.ui.components.CategoryVisuals
 import com.ogrencitasarruf.app.ui.components.DefterCard
+import com.ogrencitasarruf.app.ui.components.DefterMiniCalendar
 import com.ogrencitasarruf.app.util.DateUtils
 import com.ogrencitasarruf.app.util.MoneyFormatter
+import ogrencitasarruf.kinderlinux.com.github.BuildConfig
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -68,11 +76,13 @@ fun SettingsScreen(
     viewModel: SettingsViewModel,
     onOpenCategories: () -> Unit,
     onOpenAbout: () -> Unit,
+    onOpenChangelog: () -> Unit,
     onBack: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var showAllowanceDialog by remember { mutableStateOf(false) }
     var showPinDialog by remember { mutableStateOf(false) }
+    val uriHandler = LocalUriHandler.current
 
     Scaffold(
         topBar = {
@@ -287,6 +297,127 @@ fun SettingsScreen(
                 }
             }
 
+            // Güncelleme Denetimi
+            item {
+                DefterCard {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Outlined.CloudDownload,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Column {
+                                Text("Sürüm Güncelleme", style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    text = "Mevcut sürüm: v${BuildConfig.VERSION_NAME}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+
+                        if (state.updateCheckState !is UpdateCheckState.Checking) {
+                            OutlinedButton(onClick = viewModel::checkForUpdates) {
+                                Text("Denetle")
+                            }
+                        }
+                    }
+
+                    when (val updateState = state.updateCheckState) {
+                        is UpdateCheckState.Checking -> {
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "GitHub releases kontrol ediliyor...",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        is UpdateCheckState.UpToDate -> {
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Text(
+                                text = "En güncel sürümü kullanıyorsunuz (v${updateState.currentVersion}).",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        is UpdateCheckState.UpdateAvailable -> {
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(
+                                    text = "Yeni Sürüm Mevcut: v${updateState.latestVersion}",
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = updateState.releaseNotes,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Button(
+                                    onClick = { uriHandler.openUri(updateState.releaseUrl) },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text("GitHub Sürümünü Aç")
+                                }
+                            }
+                        }
+                        is UpdateCheckState.Error -> {
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Text(
+                                text = updateState.message,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                        UpdateCheckState.Idle -> {}
+                    }
+                }
+            }
+
+            // Sürüm Notları / Neler Yeni?
+            item {
+                DefterCard(onClick = onOpenChangelog) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Outlined.History,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Column {
+                                Text("Sürüm Notları", style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    text = "Neler yeni ve tüm sürüm geçmişi",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        Icon(
+                            imageVector = Icons.Outlined.ChevronRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
             item {
                 DefterCard(onClick = onOpenAbout) {
                     Text("Hakkında", style = MaterialTheme.typography.titleMedium)
@@ -368,14 +499,14 @@ fun SettingsScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(48.dp)
-                                ) {
+                            ) {
                                 Icon(Icons.Outlined.CalendarToday, contentDescription = null)
                                 Spacer(modifier = Modifier.padding(horizontal = 4.dp))
                                 Text("Her ayın $dayOfMonth. günü (Takvimden seç)")
                             }
                             if (showAllowanceDatePicker) {
                                 Spacer(modifier = Modifier.height(8.dp))
-                                com.ogrencitasarruf.app.ui.components.DefterMiniCalendar(
+                                DefterMiniCalendar(
                                     selectedDate = java.time.LocalDate.now().withDayOfMonth(dayOfMonth.coerceIn(1, java.time.LocalDate.now().lengthOfMonth())),
                                     onDateSelected = { pickedDate ->
                                         dayOfMonth = pickedDate.dayOfMonth

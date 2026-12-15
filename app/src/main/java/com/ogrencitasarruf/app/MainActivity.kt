@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ogrencitasarruf.app.ui.MainViewModel
 import com.ogrencitasarruf.app.ui.components.PinLockScreen
 import com.ogrencitasarruf.app.ui.navigation.DefterNavHost
+import com.ogrencitasarruf.app.ui.screens.changelog.ChangelogScreen
 import com.ogrencitasarruf.app.ui.theme.DefterTheme
 
 class MainActivity : FragmentActivity() {
@@ -53,6 +54,12 @@ class MainActivity : FragmentActivity() {
                             onSubmitPin = mainViewModel::unlockWithPin,
                             onBiometricSuccess = mainViewModel::unlockWithBiometric,
                             onResetPin = mainViewModel::resetPinAndUnlock
+                        )
+                    }
+                    state.showChangelog -> {
+                        ChangelogScreen(
+                            isManualView = false,
+                            onProceed = mainViewModel::dismissChangelog
                         )
                     }
                     else -> {

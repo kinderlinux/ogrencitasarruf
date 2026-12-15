@@ -1,0 +1,64 @@
+package com.ogrencitasarruf.app.domain.model
+
+data class ReleaseChangelog(
+    val versionCode: Int,
+    val versionName: String,
+    val releaseDate: String,
+    val items: List<String>
+)
+
+object ChangelogProvider {
+    val changelogs: List<ReleaseChangelog> = listOf(
+        ReleaseChangelog(
+            versionCode = 4,
+            versionName = "1.3.0",
+            releaseDate = "14 Mart 2026",
+            items = listOf(
+                "GitHub Releases entegrasyonu ile kullanıcı isteğine bağlı el ile sürüm güncelleme kontrolü eklendi.",
+                "Yeni sürümlerde ilk açılışta karşılayan 'Sürüm Notları / Neler Yeni?' ekranı eklendi.",
+                "İstenildiği zaman sürüm geçmişini incelemek için Ayarlar ve Hakkında ekranına 'Sürüm Notları' girişi eklendi.",
+                "GitHub Actions otomatik derleme ve release yayınlama workflow akışı kuruldu."
+            )
+        ),
+        ReleaseChangelog(
+            versionCode = 3,
+            versionName = "1.2.0",
+            releaseDate = "14 Mart 2026",
+            items = listOf(
+                "Genişletilmiş kategori seçenekleri (21 gider, 9 gelir kategorisi).",
+                "İşlem ekleme ekranından doğrudan yeni kategori ekleme erişimi.",
+                "24 adlandırılmış renk paleti ve 100+ simge içeren aranabilir simge seçici.",
+                "Form zorunluluk doğrulamaları ve anlaşılır Türkçe hata uyarıları.",
+                "Uygulama içi Türkçe mini takvim bileşeni.",
+                "Sanal birikim simülatörü kaldırıldı.",
+                "Öğren bölümüne 25 adet yeni faydalı finansal tavsiye kartı eklendi."
+            )
+        ),
+        ReleaseChangelog(
+            versionCode = 2,
+            versionName = "1.1.0",
+            releaseDate = "10 Mart 2026",
+            items = listOf(
+                "Kişiselleştirme seçenekleri ve görünüm ayarları.",
+                "Tarih seçimi ve takvim yönetim iyileştirmeleri.",
+                "Üst başlık kayma hatası düzeltildi.",
+                "Hızlı harcama/gelir ekleme akışı yenilendi.",
+                "Hakkında ekranı ve geliştirici bilgileri.",
+                "Haftalık/aylık harcama analiz grafikleri."
+            )
+        ),
+        ReleaseChangelog(
+            versionCode = 1,
+            versionName = "1.0.0",
+            releaseDate = "1 Mart 2026",
+            items = listOf(
+                "İlk sürüm; harçlık, gelir ve gider takibi.",
+                "Varsayılan harcama ve gelir kategorileri.",
+                "Finansal analizler ve özet bakiye takibi.",
+                "Birikim hedefleri yönetimi.",
+                "Öğren finansal bilgilendirme kartları.",
+                "Çevrimdışı yerel veri kayıt altyapısı."
+            )
+        )
+    )
+}
