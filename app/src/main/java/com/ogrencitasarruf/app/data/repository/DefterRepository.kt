@@ -63,10 +63,18 @@ class DefterRepository(
         tip: Boolean? = null,
         chart: Boolean? = null
     ) = prefs.setDashboardCardVisibility(recent = recent, goal = goal, tip = tip, chart = chart)
-    suspend fun setAppLock(enabled: Boolean, pin: String?, biometricEnabled: Boolean) =
-        prefs.setAppLock(enabled, pin, biometricEnabled)
+    suspend fun setAppLock(
+        enabled: Boolean,
+        lockType: String = "PIN",
+        secret: String? = null,
+        securityQuestion: String? = null,
+        securityAnswer: String? = null,
+        biometricEnabled: Boolean = false
+    ) = prefs.setAppLock(enabled, lockType, secret, securityQuestion, securityAnswer, biometricEnabled)
     suspend fun clearAppLock() = prefs.clearAppLock()
     suspend fun setLastSeenVersionCode(code: Int) = prefs.setLastSeenVersionCode(code)
+    fun verifySecret(input: String, storedHash: String?): Boolean = prefs.verifySecret(input, storedHash)
+    fun verifyAnswer(input: String, storedHash: String?): Boolean = prefs.verifyAnswer(input, storedHash)
     fun verifyPin(pin: String, storedHash: String?): Boolean = prefs.verifyPin(pin, storedHash)
 
     // Categories

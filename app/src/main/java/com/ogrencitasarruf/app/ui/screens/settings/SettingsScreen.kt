@@ -63,9 +63,12 @@ import com.ogrencitasarruf.app.data.datastore.ChartPaletteOption
 import com.ogrencitasarruf.app.data.datastore.FontSizeOption
 import com.ogrencitasarruf.app.data.datastore.ThemeMode
 import com.ogrencitasarruf.app.data.remote.UpdateCheckState
+import com.ogrencitasarruf.app.data.remote.UpdateChecker
 import com.ogrencitasarruf.app.ui.components.CategoryVisuals
 import com.ogrencitasarruf.app.ui.components.DefterCard
 import com.ogrencitasarruf.app.ui.components.DefterMiniCalendar
+import com.ogrencitasarruf.app.ui.components.PatternLockView
+import com.ogrencitasarruf.app.ui.components.securityQuestionsList
 import com.ogrencitasarruf.app.util.DateUtils
 import com.ogrencitasarruf.app.util.MoneyFormatter
 import ogrencitasarruf.kinderlinux.com.github.BuildConfig
@@ -81,7 +84,10 @@ fun SettingsScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var showAllowanceDialog by remember { mutableStateOf(false) }
-    var showPinDialog by remember { mutableStateOf(false) }
+    var showLockDialog by remember { mutableStateOf(false) }
+    var showDisableConfirmDialog by remember { mutableStateOf(false) }
+    var disableVerificationInput by remember { mutableStateOf("") }
+    var disableError by remember { mutableStateOf<String?>(null) }
     val uriHandler = LocalUriHandler.current
 
     Scaffold(
@@ -248,6 +254,7 @@ fun SettingsScreen(
                 }
             }
 
+            // Uygulama Kilidi (PIN / Desen / Şifre)
             item {
                 DefterCard {
                     Row(
@@ -256,48 +263,48 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Uygulama Kilidi (PIN)", style = MaterialTheme.typography.titleMedium)
+                            Text("Uygulama Kilidi", style = MaterialTheme.typography.titleMedium)
+                            val typeLabel = when (state.preferences.lockType) {
+                                "PATTERN" -> "Desen"
+                                "PASSWORD" -> "Yazılı Şifre"
+                                else -> "PIN"
+                            }
+                            val statusText = if (state.preferences.appLockEnabled) "Etkin ($typeLabel)" else "Kapalı"
                             Text(
-                                text = if (state.preferences.appLockEnabled) "Etkin" else "Kapalı",
+                                text = statusText,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            if (state.preferences.appLockEnabled && state.preferences.securityQuestion.isNullOrBlank()) {
+                                Text(
+                                    text = "Uyarı: Güvenlik sorusu eklenmemiş!",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
                         }
                         Switch(
                             checked = state.preferences.appLockEnabled,
                             onCheckedChange = { enabled ->
                                 if (enabled) {
-                                    showPinDialog = true
+                                    showLockDialog = true
                                 } else {
-                                    viewModel.setPinLock(false, null, false)
+                                    showDisableConfirmDialog = true
                                 }
                             }
                         )
                     }
-                    if (state.preferences.appLockEnabled) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text("Biyometrik Kilit Açma", style = MaterialTheme.typography.bodyLarge)
-                            Switch(
-                                checked = state.preferences.biometricEnabled,
-                                onCheckedChange = { bio ->
-                                    viewModel.setPinLock(true, null, bio)
-                                }
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(8.dp))
-                        OutlinedButton(onClick = { showPinDialog = true }) {
-                            Text("PIN Değiştir")
-                        }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = { showLockDialog = true },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(if (state.preferences.appLockEnabled) "Kilidi Düzenle / Yöntem Değiştir" else "Kilit Kurulumu")
                     }
                 }
             }
 
-            // Güncelleme Denetimi
             item {
                 DefterCard {
                     Row(
@@ -385,7 +392,6 @@ fun SettingsScreen(
                 }
             }
 
-            // Sürüm Notları / Neler Yeni?
             item {
                 DefterCard(onClick = onOpenChangelog) {
                     Row(
@@ -430,6 +436,240 @@ fun SettingsScreen(
                 }
             }
         }
+    }
+
+    if (showLockDialog) {
+        var selectedType by remember { mutableStateOf(state.preferences.lockType.ifBlank { "PIN" }) }
+        var secretInput by remember { mutableStateOf("") }
+        var selectedQuestion by remember { mutableStateOf(state.preferences.securityQuestion ?: securityQuestionsList.first()) }
+        var customQuestionInput by remember { mutableStateOf("") }
+        var isCustomQuestion by remember { mutableStateOf(false) }
+        var answerInput by remember { mutableStateOf("") }
+        var biometricChecked by remember { mutableStateOf(state.preferences.biometricEnabled) }
+        var dialogError by remember { mutableStateOf<String?>(null) }
+
+        AlertDialog(
+            onDismissRequest = { showLockDialog = false },
+            title = { Text("Uygulama Kilidi Kurulumu") },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text("Kilit Yöntemi:", style = MaterialTheme.typography.labelLarge)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf("PIN", "PATTERN", "PASSWORD").forEach { t ->
+                            val label = when (t) {
+                                "PATTERN" -> "Desen"
+                                "PASSWORD" -> "Şifre"
+                                else -> "PIN"
+                            }
+                            FilterChip(
+                                selected = selectedType == t,
+                                onClick = {
+                                    selectedType = t
+                                    secretInput = ""
+                                },
+                                label = { Text(label) }
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text("Kilit Şifresi / Deseni:", style = MaterialTheme.typography.labelLarge)
+                    when (selectedType) {
+                        "PATTERN" -> {
+                            Text("3x3 alanda en az 4 noktayı birleştir:", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            PatternLockView(onPatternComplete = { secretInput = it })
+                            if (secretInput.isNotBlank()) {
+                                Text("Desen başarıyla çizildi.", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                        "PASSWORD" -> {
+                            OutlinedTextField(
+                                value = secretInput,
+                                onValueChange = { secretInput = it },
+                                label = { Text("Yazılı Şifre (en az 4 karakter)") },
+                                visualTransformation = PasswordVisualTransformation(),
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        else -> {
+                            OutlinedTextField(
+                                value = secretInput,
+                                onValueChange = { value ->
+                                    if (value.length <= 6 && value.all { it.isDigit() }) {
+                                        secretInput = value
+                                    }
+                                },
+                                label = { Text("PIN Kodu (4-6 hane)") },
+                                visualTransformation = PasswordVisualTransformation(),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text("Güvenlik Sorusu (Kurtarma için zorunlu):", style = MaterialTheme.typography.labelLarge)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = !isCustomQuestion,
+                            onClick = { isCustomQuestion = false },
+                            label = { Text("Hazır Soru") }
+                        )
+                        FilterChip(
+                            selected = isCustomQuestion,
+                            onClick = { isCustomQuestion = true },
+                            label = { Text("Özel Soru Yaz") }
+                        )
+                    }
+
+                    if (!isCustomQuestion) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            securityQuestionsList.forEach { q ->
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { selectedQuestion = q }
+                                        .padding(vertical = 4.dp)
+                                ) {
+                                    androidx.compose.material3.RadioButton(
+                                        selected = selectedQuestion == q,
+                                        onClick = { selectedQuestion = q }
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(q, style = MaterialTheme.typography.bodyMedium)
+                                }
+                            }
+                        }
+                    } else {
+                        OutlinedTextField(
+                            value = customQuestionInput,
+                            onValueChange = { customQuestionInput = it },
+                            label = { Text("Özel Güvenlik Sorunuz") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+
+                    OutlinedTextField(
+                        value = answerInput,
+                        onValueChange = { answerInput = it },
+                        label = { Text("Cevap (en az 2 karakter)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Biyometrik Kilit Açma", style = MaterialTheme.typography.bodyMedium)
+                        Switch(
+                            checked = biometricChecked,
+                            onCheckedChange = { biometricChecked = it }
+                        )
+                    }
+
+                    dialogError?.let {
+                        Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (secretInput.length < 4) {
+                        dialogError = "Kilit şifresi/deseni en az 4 karakter/nokta olmalı."
+                        return@TextButton
+                    }
+                    val finalQuestion = if (isCustomQuestion) customQuestionInput.trim() else selectedQuestion
+                    if (finalQuestion.length < 3) {
+                        dialogError = "Güvenlik sorusu seçin veya yazın."
+                        return@TextButton
+                    }
+                    if (answerInput.trim().length < 2) {
+                        dialogError = "Güvenlik cevabı en az 2 karakter olmalı."
+                        return@TextButton
+                    }
+                    viewModel.setAppLockConfig(
+                        enabled = true,
+                        lockType = selectedType,
+                        secret = secretInput,
+                        securityQuestion = finalQuestion,
+                        securityAnswer = answerInput.trim(),
+                        biometricEnabled = biometricChecked
+                    )
+                    showLockDialog = false
+                }) {
+                    Text("Kaydet")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showLockDialog = false }) {
+                    Text("Vazgeç")
+                }
+            }
+        )
+    }
+
+    if (showDisableConfirmDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showDisableConfirmDialog = false
+                disableVerificationInput = ""
+                disableError = null
+            },
+            title = { Text("Kilidi Kaldır") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Kilidi kapatmak için mevcut şifrenizi / PIN'inizi doğrulayın:")
+                    OutlinedTextField(
+                        value = disableVerificationInput,
+                        onValueChange = {
+                            disableVerificationInput = it
+                            disableError = null
+                        },
+                        label = { Text("Mevcut Şifre / PIN / Desen") },
+                        visualTransformation = PasswordVisualTransformation(),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    disableError?.let {
+                        Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (viewModel.verifySecret(disableVerificationInput, state.preferences.lockSecretHash)) {
+                        viewModel.setAppLockConfig(enabled = false)
+                        showDisableConfirmDialog = false
+                        disableVerificationInput = ""
+                        disableError = null
+                    } else {
+                        disableError = "Şifre hatalı."
+                    }
+                }) {
+                    Text("Kilidi Kapat", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showDisableConfirmDialog = false
+                    disableVerificationInput = ""
+                    disableError = null
+                }) {
+                    Text("Vazgeç")
+                }
+            }
+        )
     }
 
     if (showAllowanceDialog) {
@@ -540,53 +780,6 @@ fun SettingsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showAllowanceDialog = false }) {
-                    Text("Vazgeç")
-                }
-            }
-        )
-    }
-
-    if (showPinDialog) {
-        var pin by remember { mutableStateOf("") }
-        var error by remember { mutableStateOf<String?>(null) }
-        AlertDialog(
-            onDismissRequest = { showPinDialog = false },
-            title = { Text("PIN Belirle") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = pin,
-                        onValueChange = {
-                            if (it.length <= 6 && it.all { c -> c.isDigit() }) {
-                                pin = it
-                                error = null
-                            }
-                        },
-                        label = { Text("4-6 Haneli PIN") },
-                        visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    error?.let {
-                        Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    if (pin.length < 4) {
-                        error = "En az 4 haneli PIN gir."
-                        return@TextButton
-                    }
-                    viewModel.setPinLock(true, pin, state.preferences.biometricEnabled)
-                    showPinDialog = false
-                }) {
-                    Text("Kaydet")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showPinDialog = false }) {
                     Text("Vazgeç")
                 }
             }

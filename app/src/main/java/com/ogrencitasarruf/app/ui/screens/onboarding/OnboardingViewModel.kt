@@ -124,7 +124,14 @@ class OnboardingViewModel(private val repository: DefterRepository) : ViewModel(
                 dayOfMonth = state.allowanceDayOfMonth
             )
             if (state.pinEnabled) {
-                repository.setAppLock(enabled = true, pin = state.pinInput, biometricEnabled = false)
+                repository.setAppLock(
+                    enabled = true,
+                    lockType = "PIN",
+                    secret = state.pinInput,
+                    securityQuestion = "İlk evcil hayvanının adı?",
+                    securityAnswer = "varsayilan",
+                    biometricEnabled = false
+                )
             } else {
                 repository.clearAppLock()
             }

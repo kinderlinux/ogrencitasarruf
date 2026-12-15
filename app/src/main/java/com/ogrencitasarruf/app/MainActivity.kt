@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ogrencitasarruf.app.ui.MainViewModel
-import com.ogrencitasarruf.app.ui.components.PinLockScreen
+import com.ogrencitasarruf.app.ui.components.LockScreen
 import com.ogrencitasarruf.app.ui.navigation.DefterNavHost
 import com.ogrencitasarruf.app.ui.screens.changelog.ChangelogScreen
 import com.ogrencitasarruf.app.ui.theme.DefterTheme
@@ -49,11 +49,13 @@ class MainActivity : FragmentActivity() {
                         }
                     }
                     !state.isUnlocked -> {
-                        PinLockScreen(
-                            biometricEnabled = state.preferences.biometricEnabled,
-                            onSubmitPin = mainViewModel::unlockWithPin,
+                        LockScreen(
+                            preferences = state.preferences,
+                            onUnlock = mainViewModel::unlockWithSecret,
+                            onVerifyAnswer = mainViewModel::verifySecurityAnswer,
+                            onSetupNewLock = mainViewModel::setupNewLock,
                             onBiometricSuccess = mainViewModel::unlockWithBiometric,
-                            onResetPin = mainViewModel::resetPinAndUnlock
+                            onResetLock = mainViewModel::resetLock
                         )
                     }
                     state.showChangelog -> {

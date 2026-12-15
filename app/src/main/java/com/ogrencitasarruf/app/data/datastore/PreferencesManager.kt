@@ -11,6 +11,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.security.MessageDigest
+import java.util.Locale
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "defter_settings")
 
@@ -79,7 +80,11 @@ data class UserPreferences(
     val biometricEnabled: Boolean = false,
     val pinHash: String? = null,
     val seedLoaded: Boolean = false,
-    val lastSeenVersionCode: Int = 0
+    val lastSeenVersionCode: Int = 0,
+    val lockType: String = "PIN", // "PIN", "PATTERN", "PASSWORD"
+    val lockSecretHash: String? = null,
+    val securityQuestion: String? = null,
+    val securityAnswerHash: String? = null
 )
 
 class PreferencesManager(private val context: Context) {
@@ -99,9 +104,18 @@ class PreferencesManager(private val context: Context) {
         val PIN_HASH = stringPreferencesKey("pin_hash")
         val SEED_LOADED = booleanPreferencesKey("seed_loaded")
         val LAST_SEEN_VERSION_CODE = intPreferencesKey("last_seen_version_code")
+        val LOCK_TYPE = stringPreferencesKey("lock_type")
+        val LOCK_SECRET_HASH = stringPreferencesKey("lock_secret_hash")
+        val SECURITY_QUESTION = stringPreferencesKey("security_question")
+        val SECURITY_ANSWER_HASH = stringPreferencesKey("security_answer_hash")
     }
 
     val preferencesFlow: Flow<UserPreferences> = context.dataStore.data.map { prefs ->
+        val rawPinHash = prefs[Keys.PIN_HASH]
+        val rawSecretHash = prefs[Keys.LOCK_SECRET_HASH]
+        val effectiveSecretHash = rawSecretHash ?: rawPinHash
+        val effectiveLockType = prefs[Keys.LOCK_TYPE] ?: "PIN"
+
         UserPreferences(
             themeMode = ThemeMode.fromKey(prefs[Keys.THEME_MODE]),
             accentColor = AccentColor.fromKey(prefs[Keys.ACCENT_COLOR]),
@@ -114,9 +128,13 @@ class PreferencesManager(private val context: Context) {
             showDashboardChart = prefs[Keys.SHOW_DASHBOARD_CHART] ?: true,
             appLockEnabled = prefs[Keys.APP_LOCK_ENABLED] ?: false,
             biometricEnabled = prefs[Keys.BIOMETRIC_ENABLED] ?: false,
-            pinHash = prefs[Keys.PIN_HASH],
+            pinHash = rawPinHash,
             seedLoaded = prefs[Keys.SEED_LOADED] ?: false,
-            lastSeenVersionCode = prefs[Keys.LAST_SEEN_VERSION_CODE] ?: 0
+            lastSeenVersionCode = prefs[Keys.LAST_SEEN_VERSION_CODE] ?: 0,
+            lockType = effectiveLockType,
+            lockSecretHash = effectiveSecretHash,
+            securityQuestion = prefs[Keys.SECURITY_QUESTION],
+            securityAnswerHash = prefs[Keys.SECURITY_ANSWER_HASH]
         )
     }
 
@@ -154,14 +172,38 @@ class PreferencesManager(private val context: Context) {
         }
     }
 
-    suspend fun setAppLock(enabled: Boolean, pin: String?, biometricEnabled: Boolean) {
+    suspend fun setAppLock(
+        enabled: Boolean,
+        lockType: String = "PIN",
+        secret: String? = null,
+        securityQuestion: String? = null,
+        securityAnswer: String? = null,
+        biometricEnabled: Boolean = false
+    ) {
         context.dataStore.edit { prefs ->
             prefs[Keys.APP_LOCK_ENABLED] = enabled
             prefs[Keys.BIOMETRIC_ENABLED] = if (enabled) biometricEnabled else false
             if (!enabled) {
                 prefs.remove(Keys.PIN_HASH)
-            } else if (!pin.isNullOrBlank()) {
-                prefs[Keys.PIN_HASH] = hashPin(pin)
+                prefs.remove(Keys.LOCK_SECRET_HASH)
+                prefs.remove(Keys.LOCK_TYPE)
+                prefs.remove(Keys.SECURITY_QUESTION)
+                prefs.remove(Keys.SECURITY_ANSWER_HASH)
+            } else {
+                prefs[Keys.LOCK_TYPE] = lockType
+                if (!secret.isNullOrBlank()) {
+                    val hashed = hashSecret(secret)
+                    prefs[Keys.LOCK_SECRET_HASH] = hashed
+                    if (lockType == "PIN") {
+                        prefs[Keys.PIN_HASH] = hashed
+                    }
+                }
+                if (!securityQuestion.isNullOrBlank()) {
+                    prefs[Keys.SECURITY_QUESTION] = securityQuestion.trim()
+                }
+                if (!securityAnswer.isNullOrBlank()) {
+                    prefs[Keys.SECURITY_ANSWER_HASH] = hashAnswer(securityAnswer)
+                }
             }
         }
     }
@@ -171,6 +213,10 @@ class PreferencesManager(private val context: Context) {
             prefs[Keys.APP_LOCK_ENABLED] = false
             prefs[Keys.BIOMETRIC_ENABLED] = false
             prefs.remove(Keys.PIN_HASH)
+            prefs.remove(Keys.LOCK_SECRET_HASH)
+            prefs.remove(Keys.LOCK_TYPE)
+            prefs.remove(Keys.SECURITY_QUESTION)
+            prefs.remove(Keys.SECURITY_ANSWER_HASH)
         }
     }
 
@@ -182,13 +228,29 @@ class PreferencesManager(private val context: Context) {
         context.dataStore.edit { it[Keys.LAST_SEEN_VERSION_CODE] = code }
     }
 
-    fun verifyPin(inputPin: String, storedHash: String?): Boolean {
+    fun verifySecret(inputSecret: String, storedHash: String?): Boolean {
         if (storedHash.isNullOrBlank()) return false
-        return hashPin(inputPin) == storedHash
+        return hashSecret(inputSecret) == storedHash
     }
 
-    private fun hashPin(pin: String): String {
-        val bytes = MessageDigest.getInstance("SHA-256").digest(pin.toByteArray(Charsets.UTF_8))
+    fun verifyAnswer(inputAnswer: String, storedHash: String?): Boolean {
+        if (storedHash.isNullOrBlank()) return false
+        return hashAnswer(inputAnswer) == storedHash
+    }
+
+    fun verifyPin(inputPin: String, storedHash: String?): Boolean {
+        return verifySecret(inputPin, storedHash)
+    }
+
+    private fun hashSecret(secret: String): String {
+        val bytes = MessageDigest.getInstance("SHA-256").digest(secret.toByteArray(Charsets.UTF_8))
+        return bytes.joinToString("") { "%02x".format(it) }
+    }
+
+    private fun hashAnswer(answer: String): String {
+        val trLocale = Locale.Builder().setLanguage("tr").setRegion("TR").build()
+        val normalized = answer.trim().lowercase(trLocale)
+        val bytes = MessageDigest.getInstance("SHA-256").digest(normalized.toByteArray(Charsets.UTF_8))
         return bytes.joinToString("") { "%02x".format(it) }
     }
 }

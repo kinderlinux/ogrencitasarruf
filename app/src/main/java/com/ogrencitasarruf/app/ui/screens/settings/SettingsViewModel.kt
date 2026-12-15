@@ -97,14 +97,32 @@ class SettingsViewModel(private val repository: DefterRepository) : ViewModel() 
         }
     }
 
-    fun setPinLock(enabled: Boolean, pin: String?, biometricEnabled: Boolean) {
+    fun setAppLockConfig(
+        enabled: Boolean,
+        lockType: String = "PIN",
+        secret: String? = null,
+        securityQuestion: String? = null,
+        securityAnswer: String? = null,
+        biometricEnabled: Boolean = false
+    ) {
         viewModelScope.launch {
             if (!enabled) {
                 repository.clearAppLock()
             } else {
-                repository.setAppLock(enabled = true, pin = pin, biometricEnabled = biometricEnabled)
+                repository.setAppLock(
+                    enabled = true,
+                    lockType = lockType,
+                    secret = secret,
+                    securityQuestion = securityQuestion,
+                    securityAnswer = securityAnswer,
+                    biometricEnabled = biometricEnabled
+                )
             }
         }
+    }
+
+    fun verifySecret(input: String, storedHash: String?): Boolean {
+        return repository.verifySecret(input, storedHash)
     }
 
     class Factory(private val repository: DefterRepository) : ViewModelProvider.Factory {

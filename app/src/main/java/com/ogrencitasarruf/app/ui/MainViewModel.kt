@@ -33,7 +33,7 @@ class MainViewModel(private val repository: DefterRepository) : ViewModel() {
         repository.userPreferences,
         _unlocked
     ) { seeded, profile: ProfileEntity?, prefs: UserPreferences, unlockedOverride: Boolean? ->
-        val needsLock = prefs.appLockEnabled && !prefs.pinHash.isNullOrBlank()
+        val needsLock = prefs.appLockEnabled && !prefs.lockSecretHash.isNullOrBlank()
         val isUnlocked = unlockedOverride ?: !needsLock
         val onboardingCompleted = profile?.onboardingCompleted == true
         val showChangelog = onboardingCompleted && isUnlocked && (BuildConfig.VERSION_CODE > prefs.lastSeenVersionCode)
@@ -64,25 +64,48 @@ class MainViewModel(private val repository: DefterRepository) : ViewModel() {
         }
     }
 
-    fun unlockWithPin(pin: String): Boolean {
-        val currentHash = rootState.value.preferences.pinHash
-        val ok = repository.verifyPin(pin, currentHash)
+    fun unlockWithSecret(secret: String): Boolean {
+        val currentHash = rootState.value.preferences.lockSecretHash
+        val ok = repository.verifySecret(secret, currentHash)
         if (ok) {
             _unlocked.value = true
         }
         return ok
     }
 
+    fun verifySecurityAnswer(answer: String): Boolean {
+        val storedHash = rootState.value.preferences.securityAnswerHash
+        return repository.verifyAnswer(answer, storedHash)
+    }
+
+    fun setupNewLock(lockType: String, secret: String, question: String, answer: String) {
+        viewModelScope.launch {
+            repository.setAppLock(
+                enabled = true,
+                lockType = lockType,
+                secret = secret,
+                securityQuestion = question,
+                securityAnswer = answer,
+                biometricEnabled = rootState.value.preferences.biometricEnabled
+            )
+            _unlocked.value = true
+        }
+    }
+
     fun unlockWithBiometric() {
         _unlocked.value = true
     }
 
-    fun resetPinAndUnlock() {
+    fun resetLock() {
         viewModelScope.launch {
             repository.clearAppLock()
             _unlocked.value = true
         }
     }
+
+    // Legacy support functions for any existing callers
+    fun unlockWithPin(pin: String): Boolean = unlockWithSecret(pin)
+    fun resetPinAndUnlock() = resetLock()
 
     class Factory(private val repository: DefterRepository) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")

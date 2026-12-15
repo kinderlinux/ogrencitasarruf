@@ -10,6 +10,17 @@ data class ReleaseChangelog(
 object ChangelogProvider {
     val changelogs: List<ReleaseChangelog> = listOf(
         ReleaseChangelog(
+            versionCode = 5,
+            versionName = "1.4.0",
+            releaseDate = "14 Mart 2026",
+            items = listOf(
+                "PIN kilidine ek olarak 3x3 Desen (Pattern) ve Yazılı Şifre kilit yöntemleri eklendi.",
+                "Şifremi unuttum / Kurtarma akışı zorunlu güvenlik sorusu ve şifrelenmiş cevap doğrulamasıyla güvenceye alındı.",
+                "Biyometrik kilit açma desteği yeni kilit yöntemleriyle tam uyumlu hale getirildi.",
+                "Eski PIN kilidi kullanıcıları için geriye dönük tam uyumlu geçiş ve güvenlik sorusu uyarı mekanizması kuruldu."
+            )
+        ),
+        ReleaseChangelog(
             versionCode = 4,
             versionName = "1.3.0",
             releaseDate = "14 Mart 2026",
