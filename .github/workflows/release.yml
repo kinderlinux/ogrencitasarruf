@@ -66,12 +66,10 @@ jobs:
           body: |
             ## Öğrenci Tasarruf v${{ steps.apk.outputs.version }}
 
-            ### 🚀 Yenilikler ve Geliştirmeler
-            - **Çoklu Kilit Yöntemleri:** PIN koduna ek olarak 3x3 Desen (Pattern) ve Yazılı Şifre (Password) kilit seçenekleri eklendi.
-            - **Güvenli Kurtarma:** Zorunlu güvenlik sorusu ve şifrelenmiş cevap doğrulamasıyla "Şifremi unuttum" akışı güvenceye alındı.
-            - **Biyometrik Entegrasyon:** Parmak izi / yüz tanıma desteği yeni kilit yöntemleriyle tam uyumlu hale getirildi.
-            - **Uygulama İçi Güncelleme & İndirme:** Sağ üstteki güncelleme butonu üzerinden tek tıkla APK indirip yükleme (`FileProvider` & PackageInstaller) akışı eklendi.
-            - **Otomatik Sürüm Kontrolü:** Arka planda periyodik sürüm denetimi ve "Neler Yeni?" sürüm notları entegrasyonu.
+            ### 🚀 Bu Sürümdeki Yenilikler
+            - **Material 3 Uyumlu Tasarım:** Renk rolleri, tipografi ve shape sistemi eksiksiz tamamlandı.
+            - **Gelişmiş Bileşenler:** Formlar, diyaloglar, switchler ve kartlar Material 3 standartlarına uyarlandı.
+            - **Performans ve Erişilebilirlik:** Odak göstergeleri, state layers ve dokunma geri bildirimleri iyileştirildi.
 
             📦 **İndirilebilir APK:** `OgrenciTasarruf-v${{ steps.apk.outputs.version }}-debug.apk`
           generate_release_notes: true

@@ -80,19 +80,33 @@ fun DefterTheme(
         darkColorScheme(
             primary = primary,
             onPrimary = Color(0xFF0E1B16),
-            primaryContainer = primary.copy(alpha = 0.20f),
+            primaryContainer = primary.copy(alpha = 0.22f),
             onPrimaryContainer = DefterTextPrimaryDark,
             secondary = DefterAmberDark,
             onSecondary = Color(0xFF1F1605),
+            secondaryContainer = DefterAmberDark.copy(alpha = 0.20f),
+            onSecondaryContainer = DefterTextPrimaryDark,
+            tertiary = AccentSlateDark,
+            onTertiary = Color(0xFF111D25),
+            tertiaryContainer = AccentSlateDark.copy(alpha = 0.20f),
+            onTertiaryContainer = DefterTextPrimaryDark,
             background = DefterBackgroundDark,
             onBackground = DefterTextPrimaryDark,
             surface = DefterSurfaceDark,
             onSurface = DefterTextPrimaryDark,
             surfaceVariant = DefterSurfaceVariantDark,
             onSurfaceVariant = DefterTextSecondaryDark,
+            surfaceTint = primary,
+            inverseSurface = DefterSurfaceLight,
+            inverseOnSurface = DefterTextPrimaryLight,
+            inversePrimary = primary,
             outline = DefterBorderDark,
+            outlineVariant = DefterBorderDark.copy(alpha = 0.5f),
             error = DefterExpenseDark,
-            onError = Color(0xFF280C08)
+            onError = Color(0xFF280C08),
+            errorContainer = DefterExpenseDark.copy(alpha = 0.20f),
+            onErrorContainer = DefterTextPrimaryDark,
+            scrim = Color.Black
         )
     } else {
         lightColorScheme(
@@ -102,15 +116,29 @@ fun DefterTheme(
             onPrimaryContainer = DefterTextPrimaryLight,
             secondary = DefterAmber,
             onSecondary = Color.White,
+            secondaryContainer = DefterAmber.copy(alpha = 0.15f),
+            onSecondaryContainer = DefterTextPrimaryLight,
+            tertiary = AccentSlateLight,
+            onTertiary = Color.White,
+            tertiaryContainer = AccentSlateLight.copy(alpha = 0.15f),
+            onTertiaryContainer = DefterTextPrimaryLight,
             background = DefterBackgroundLight,
             onBackground = DefterTextPrimaryLight,
             surface = DefterSurfaceLight,
             onSurface = DefterTextPrimaryLight,
             surfaceVariant = DefterSurfaceVariantLight,
             onSurfaceVariant = DefterTextSecondaryLight,
+            surfaceTint = primary,
+            inverseSurface = DefterSurfaceDark,
+            inverseOnSurface = DefterTextPrimaryDark,
+            inversePrimary = primary,
             outline = DefterBorderLight,
+            outlineVariant = DefterBorderLight.copy(alpha = 0.6f),
             error = DefterExpenseLight,
-            onError = Color.White
+            onError = Color.White,
+            errorContainer = DefterExpenseLight.copy(alpha = 0.15f),
+            onErrorContainer = DefterTextPrimaryLight,
+            scrim = Color.Black
         )
     }
 

@@ -10,6 +10,17 @@ data class ReleaseChangelog(
 object ChangelogProvider {
     val changelogs: List<ReleaseChangelog> = listOf(
         ReleaseChangelog(
+            versionCode = 6,
+            versionName = "1.5.0",
+            releaseDate = "14 Mart 2026",
+            items = listOf(
+                "Material 3 renk rolleri, tipografi ve shape sistemi eksiksiz tamamlandı.",
+                "Form, buton, diyalog, switch ve kart bileşenleri Material 3 standartlarına tam uyumlu hale getirildi.",
+                "Erişilebilirlik, odak durumları ve tıklama geri bildirimleri (state layers) iyileştirildi.",
+                "Sade 'Defter' görünümü ve kişiselleştirme seçenekleri korundu."
+            )
+        ),
+        ReleaseChangelog(
             versionCode = 5,
             versionName = "1.4.0",
             releaseDate = "14 Mart 2026",
